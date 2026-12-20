@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use AvonezImsClient\AvonezImsClient\Data\Platform\Branch;
+use AvonezImsClient\AvonezImsClient\Data\Platform\FiscalYear;
 use AvonezImsClient\AvonezImsClient\Data\Platform\Identity;
 use AvonezImsClient\AvonezImsClient\Data\Platform\MeasurementUnit;
 use AvonezImsClient\AvonezImsClient\Data\Platform\Setting;
@@ -138,6 +139,46 @@ it('reads the settings, grouped as IMS groups them', function (): void {
     expect($groups->first()->group)->toBe('currency')
         ->and($groups->first()->label)->toBe('Currency')
         ->and($groups->first()->settings)->not->toBeEmpty();
+});
+
+it('says where a group of settings is set, and which panel changes it', function (): void {
+    fakeIms('settings');
+
+    $catalog = ims()->settings()->group('catalog');
+
+    expect($catalog?->scope)->toBe('organization')
+        ->and($catalog?->managedIn)->toBe('organization')
+        ->and(ims()->settings()->group('currency')?->scope)->toBe('branch');
+});
+
+it('lists the years the books are read by, with today marked', function (): void {
+    fakeIms('fiscal-years');
+
+    $years = ims()->fiscalYears()->all();
+
+    expect($years)->toHaveCount(2)
+        ->and($years->first())->toBeInstanceOf(FiscalYear::class)
+        ->and($years->first()->name)->toBe('2082/83')
+        ->and($years->first()->startDate?->toDateString())->toBe('2025-07-16')
+        ->and(ims()->fiscalYears()->current()?->id)->toBe(2)
+        ->and(ims()->fiscalYears()->find(1)?->name)->toBe('2081/82')
+        ->and(ims()->fiscalYears()->find(404))->toBeNull()
+        ->and(sentRequest()->url())->toBe('https://ims.example.test/api/v1/fiscal-years');
+});
+
+it('finds the year a day falls in', function (): void {
+    fakeIms('fiscal-years');
+
+    expect(ims()->fiscalYears()->covering('2026-01-15')?->id)->toBe(2)
+        ->and(ims()->fiscalYears()->covering('2024-12-31')?->id)->toBe(1)
+        ->and(ims()->fiscalYears()->covering('2030-01-01'))->toBeNull();
+});
+
+it('answers an empty list where the installation has named no years', function (): void {
+    fakeIms(['data' => []]);
+
+    expect(ims()->fiscalYears()->all())->toBeEmpty()
+        ->and(ims()->fiscalYears()->current())->toBeNull();
 });
 
 it('reads one setting by key, through whichever group holds it', function (): void {

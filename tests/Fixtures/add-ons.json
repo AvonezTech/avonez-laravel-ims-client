@@ -1,0 +1,42 @@
+{
+    "data": [
+        {
+            "id": 2,
+            "external_id": "SHOP-ADDON-2",
+            "name": "Extra cheese",
+            "slug": "extra-cheese-k7q2xa",
+            "description": "A second slice.",
+            "sales_price": [
+                {
+                    "amount": "50.00",
+                    "currency": "NPR",
+                    "quantity": "1.00",
+                    "measurement_unit": "count-pcs"
+                }
+            ],
+            "is_active": true,
+            "organization_id": 1,
+            "branch_id": null,
+            "products_count": 4,
+            "product_variants_count": 1,
+            "created_at": "2026-11-02T09:14:00+00:00",
+            "updated_at": "2026-12-01T11:40:00+00:00",
+            "deleted_at": null
+        }
+    ],
+    "links": {
+        "first": "https://ims.example.com/api/v1/add-ons?page=1",
+        "last": "https://ims.example.com/api/v1/add-ons?page=1",
+        "prev": null,
+        "next": null
+    },
+    "meta": {
+        "current_page": 1,
+        "from": 1,
+        "last_page": 1,
+        "path": "https://ims.example.com/api/v1/add-ons",
+        "per_page": 25,
+        "to": 1,
+        "total": 1
+    }
+}

@@ -14,6 +14,9 @@ enum ReportGrouping: string
 
     case Product = 'product';
 
+    /** The category its products are filed under. */
+    case Category = 'category';
+
     /** The customer on a sales report, the supplier on a purchases one. */
     case Party = 'party';
 
@@ -22,6 +25,7 @@ enum ReportGrouping: string
         return match ($this) {
             self::Period => 'Period',
             self::Product => 'Product',
+            self::Category => 'Category',
             self::Party => 'Party',
         };
     }

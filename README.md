@@ -114,6 +114,7 @@ app(AvonezImsClient::class)->products()->all();  // the same client, injected
 | | `BranchApiHelper` | `Ims::branches()` |
 | | `MeasurementUnitApiHelper` | `Ims::measurementUnits()` |
 | | `CurrencyApiHelper` | `Ims::currencies()` |
+| | `FiscalYearApiHelper` | `Ims::fiscalYears()` |
 | | `SettingApiHelper` | `Ims::settings()` |
 | | `EnumApiHelper` | `Ims::enums()` |
 | Catalogue | `CategoryApiHelper` | `Ims::categories()` |
@@ -124,6 +125,8 @@ app(AvonezImsClient::class)->products()->all();  // the same client, injected
 | | `SubItemApiHelper` | `Ims::subItems()` |
 | | `RecipeApiHelper` | `Ims::recipes()` |
 | | `BundleApiHelper` | `Ims::bundles()` |
+| | `AddOnApiHelper` | `Ims::addOns()` |
+| Files | `MediaApiHelper` | `Ims::media()` |
 | People | `CustomerApiHelper` | `Ims::customers()` |
 | | `SupplierApiHelper` | `Ims::suppliers()` |
 | Where stock is kept | `StorageAreaApiHelper` | `Ims::storageAreas()` |
@@ -159,7 +162,19 @@ Ims::asUser(3)->inventories()->adjust(1, 98);// attributed to a user
 Ims::withToken($tenant->ims_key)->me()->get();
 Ims::perPage(200)->products()->lazy();
 Ims::fresh()->settings()->all();             // skip the cache
+
+Ims::withIdempotencyKey("till-3-basket-{$basket->id}")
+    ->sales()->create($payload);             // safe to send twice
 ```
+
+A till that loses its connection halfway through recording a sale cannot tell
+whether the sale was recorded. Send an `Idempotency-Key` of your own — one per
+logical operation, the basket rather than the attempt — and IMS answers a
+repeat with the first request's answer instead of selling the basket twice.
+The same key with a different body is a `422`, because it means the key was
+reused for a second operation; a first attempt still in flight is a `409`,
+which is not the same as one that failed. Keys are remembered for 24 hours,
+and only a `POST` is remembered at all.
 
 ### Queries
 
@@ -181,6 +196,8 @@ Ims::products()->list(
 );
 
 Ims::categories()->list(['filter[parent_category_id]' => null]);  // the top of the tree
+
+Ims::reports()->sales(fiscalYear: Ims::fiscalYears()->current()?->id);
 ```
 
 ### Data objects
@@ -207,7 +224,7 @@ A figure that cannot honestly be stated comes back `null` rather than zero.
 
 IMS's own vocabularies are PHP enums — `PaymentMethod`, `PaymentStatus`,
 `PaymentState`, `InventoryAction`, `WastageReason`, `TransferStatus`,
-`StockTakeStatus`, `AdjustmentType`, `ChargeScope`, `DiscountApplication`,
+`StockTakeStatus`, `AdjustmentType`, `AdjustmentKind`, `ChargeScope`, `DiscountApplication`,
 `TaxType`, `AttachmentType`, `PayableType`, and the report vocabularies. A
 value this package does not know yet reads as `null` and stays readable on the
 raw payload, so a new IMS value never breaks an older client.
@@ -215,11 +232,65 @@ raw payload, so a new IMS value never breaks an older client.
 ```php
 use AvonezImsClient\AvonezImsClient\Enums\WastageReason;
 
-Ims::inventories()->writeOff(318, 2, WastageReason::Damaged);
+$writeOff = Ims::inventories()->writeOff(318, 2, WastageReason::Damaged);
+
+$writeOff->inventory->quantity;   // what is left in the batch
+$writeOff->cost();                // what the write-off cost
 
 Ims::enums()->values('payment_method');       // straight from IMS
 Ims::enums()->accepts('payment_method', 'cash');
 ```
+
+## Files, and the extras sold with something
+
+A file is uploaded once and pointed at from everywhere it belongs, by id:
+
+```php
+use AvonezImsClient\AvonezImsClient\Data\Media\Media;
+
+$photo = Ims::media()->upload($request->file('photo'), name: 'Bottle, 750ml');
+
+Ims::products()->update(11, ['media' => [
+    Media::attachment($photo->id, sortOrder: 0),
+]]);
+```
+
+`media` takes the same shape on a product, a variant, a brand, a category, a
+product type, a sub-item, a bundle and a payment, and reads back on each with
+`include('media')`. Sending the list replaces what is attached: an empty list
+takes every file off, and leaving the key out keeps what is there.
+
+Replacing the file behind a record replaces it **everywhere** it is shown —
+that is the point of a shared library, and why there is no way to replace one
+"just here". Deleting is final; there is no `restore()`, because a row whose
+file has gone points at nothing.
+
+```php
+Ims::media()->replace($photo->id, $request->file('photo'));  // everywhere
+Ims::media()->rename($photo->id, 'bottle-front');            // the record only
+Ims::media()->images();                                      // only the pictures
+```
+
+Add-ons are the optional extras a customer may have with something — a sauce
+with a meal, gift wrap with a gift. One is written once and offered many
+times, so correcting its price corrects it everywhere, and a document already
+sold keeps the money it was charged.
+
+```php
+Ims::addOns()->create([
+    'name' => 'Extra cheese',
+    'sales_price' => [[
+        'amount' => 50, 'currency' => 'NPR',
+        'quantity' => 1, 'measurement_unit' => 'count-pcs',
+    ]],
+    'products' => [11],            // where it is offered
+    'external_id' => 'SHOP-ADDON-2',
+]);
+```
+
+A variant inherits its product's add-ons rather than overriding them, so a
+till showing extras reads `effectiveAddOns` — the variant's own plus its
+product's — and not `addOns`.
 
 ## Pagination and syncing
 
@@ -284,17 +355,48 @@ $categories->failure()?->errors();      // the field errors, on a 422
 
 Set `IMS_THROW=false` to make that the default for the whole application.
 
+### What the plan allows
+
+The business's plan decides what the API will do, and IMS answers in the same
+three ways its own screens do. None of it is a permission problem, and none of
+it is worth retrying.
+
+- **A feature the plan does not carry** is a `403`
+  (`ImsAuthorizationException`) on the endpoints that are only about it —
+  storage areas, transfers, stock takes, recipes, reports — and a `422`
+  against the field where it is one part of a larger request: a `barcode` on a
+  product, `reorder_level` on a variant, `taxes` on a batch, a shelf on a
+  purchase line. A request that does not mention the field is unaffected,
+  which is what keeps a working integration working when a business drops a
+  feature it was not using.
+- **A limit with no room left** — one more product, one more storage area —
+  is a `422` against the field, the way the screens refuse the Create button.
+  Amending is never refused: send the same `external_id` again and the record
+  it names is corrected, which is what a catalogue sync does every run.
+- **A meter** — sales, purchases, prints — refuses nothing, because a count
+  that stopped a sale would stop a shop trading over a billing question.
+
+`Ims::me()->hasFeature('stock-take')` reports what the plan carries, so a
+client can hide what it cannot use rather than discover it at the counter. How
+much of a limit is left and what a meter has counted are not in this API: they
+belong to the subscription service that sells the plan.
+
 ### Retries and rate limits
 
 A connection that never arrived, a 429 and a 5xx are tried again, backing off
 and honouring IMS's `Retry-After`. A 422 or a 404 is never tried again, because
 the answer would be the same. IMS allows 600 requests a minute.
 
+A POST is the exception. Where the answer went missing, the sale may well have
+been recorded, so sending it again would record it twice: a POST is tried again
+only when it carried an `Idempotency-Key`, which lets IMS recognise the repeat.
+A 429 arrives before IMS did anything, so that one is always waited out.
+
 ## Caching
 
 The endpoints that rarely change — `me`, `branches`, `measurement-units`,
-`currencies`, `settings`, `enums` and the list of reports — are cached for an
-hour. Nothing that moves is ever cached. The cache key includes the url, the
+`currencies`, `fiscal-years`, `settings`, `enums` and the list of reports —
+are cached for an hour. Nothing that moves is ever cached. The cache key includes the url, the
 token and the branch, so two tenants never read each other's answers.
 
 ```php
@@ -328,6 +430,16 @@ expect(Ims::categories()->list()->first()->name)->toBe('Drink');
   cover is made from the product's recipe, or admitted as unaccounted stock,
   and IMS says so in `warnings`. Surface them.
 - **Deleting a sale or a purchase voids it**, and requires a reason.
+- **A fiscal year reads a report without knowing its dates.** Pass
+  `fiscalYear:` to any report and it settles the span on its own; `from` and
+  `until` are then ignored, and `$report->fiscalYearIds()` says which years
+  were actually read.
+- **A till that may send the same sale twice should carry a key.** A POST is
+  not retried on its own, because a missing answer does not mean a missing
+  sale; `withIdempotencyKey()` makes the repeat safe, and IMS then answers the
+  first result rather than recording a second sale.
+- **Replacing a file replaces it everywhere** it is shown, and deleting one is
+  final.
 - **An endpoint this package has not wrapped yet** is still reachable:
   `Ims::connection()->get('some/new/endpoint')->data()`.
 

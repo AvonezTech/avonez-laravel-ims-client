@@ -232,12 +232,19 @@ it('leaves out what it was not told when counting', function (): void {
     expect(sentRequest()->data())->toBe(['quantity' => 12]);
 });
 
-it('writes stock off with its reason', function (): void {
-    fakeIms(['data' => imsFixture('inventories')['data'][0]]);
+it('writes stock off with its reason, and reads back the batch and the movement', function (): void {
+    fakeIms('write-off');
 
-    ims()->inventories()->writeOff(318, 2, WastageReason::Damaged, 'count-pcs', 'Crushed in the van.');
+    $result = ims()->inventories()->writeOff(318, 2, WastageReason::Damaged, 'count-pcs', 'Crushed in the van.');
 
-    expect(sentRequest()->url())->toBe('https://ims.example.test/api/v1/inventories/318/write-off')
+    // IMS answers a write-off with the batch and the log side by side: the log
+    // is where the reason and what the stock had cost are stated.
+    expect($result?->inventory?->id)->toBe(318)
+        ->and($result?->inventory?->currentQuantity)->toBe('12.00')
+        ->and($result?->log?->action)->toBe(InventoryAction::Wastage)
+        ->and($result?->log?->reason)->toBe('damaged')
+        ->and($result?->cost())->toBe('85.00')
+        ->and(sentRequest()->url())->toBe('https://ims.example.test/api/v1/inventories/318/write-off')
         ->and(sentRequest()->data())->toBe([
             'quantity' => 2,
             'reason' => 'damaged',
@@ -247,7 +254,7 @@ it('writes stock off with its reason', function (): void {
 });
 
 it('takes a reason as a plain string too', function (): void {
-    fakeIms(['data' => imsFixture('inventories')['data'][0]]);
+    fakeIms('write-off');
 
     ims()->inventories()->writeOff(318, 2, 'expired');
 

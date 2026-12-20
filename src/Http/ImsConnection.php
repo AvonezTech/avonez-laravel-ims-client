@@ -20,6 +20,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Throwable;
@@ -170,6 +171,32 @@ final class ImsConnection
     }
 
     /**
+     * Send a file, as the media library wants one: the file itself plus
+     * whatever else the endpoint takes, as multipart rather than as JSON.
+     *
+     * IMS replaces a file with `PUT /media/{id}`, and PHP reads an uploaded
+     * file out of a POST and nothing else — so a replacement is sent as a POST
+     * carrying `_method`, which is how Laravel has always been asked to do
+     * this. `$spoof` is that method; nothing is spoofed where it is null.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    public function postFile(
+        string $path,
+        string $field,
+        string $contents,
+        string $filename,
+        array $payload = [],
+        ?string $spoof = null,
+    ): ImsResponse {
+        if ($spoof !== null) {
+            $payload['_method'] = strtoupper($spoof);
+        }
+
+        return $this->sendFile($path, $field, $contents, $filename, $payload);
+    }
+
+    /**
      * @param  array<string, mixed>  $payload
      */
     public function put(string $path, array $payload = []): ImsResponse
@@ -270,10 +297,10 @@ final class ImsConnection
     {
         $url = $this->absolute($path);
 
-        try {
-            $request = $this->pendingRequest();
+        return $this->dispatch($method, $url, function () use ($method, $url, $payload, $query): Response {
+            $request = $this->pendingRequest(method: $method);
 
-            $response = match ($method) {
+            return match ($method) {
                 'GET' => $request->get($url, $query),
                 'POST' => $request->post($query === [] ? $url : $url.'?'.http_build_query($query), $payload),
                 'PUT' => $request->put($url, $payload),
@@ -281,6 +308,65 @@ final class ImsConnection
                 'DELETE' => $request->delete($url, $payload),
                 default => throw new ImsException("Unsupported HTTP method [{$method}]."),
             };
+        });
+    }
+
+    /**
+     * One multipart POST: the file, and the rest of the body as form fields.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function sendFile(string $path, string $field, string $contents, string $filename, array $payload): ImsResponse
+    {
+        $url = $this->absolute($path);
+
+        return $this->dispatch('POST', $url, function () use ($url, $field, $contents, $filename, $payload): Response {
+            // No JSON content type here: the boundary the client works out is
+            // the content type of a multipart body, and stating our own would
+            // leave IMS with a body it cannot read.
+            $request = $this->pendingRequest(method: 'POST', json: false)
+                ->attach($field, $contents, $filename);
+
+            return $request->post($url, $this->formFields($payload));
+        });
+    }
+
+    /**
+     * A multipart body carries strings, not JSON: a boolean sent as `true`
+     * arrives as the word, and a null arrives as nothing at all.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, string>
+     */
+    private function formFields(array $payload): array
+    {
+        $fields = [];
+
+        foreach ($payload as $key => $value) {
+            if ($value === null) {
+                continue;
+            }
+
+            $fields[$key] = match (true) {
+                is_bool($value) => $value ? '1' : '0',
+                is_scalar($value) => (string) $value,
+                default => (string) json_encode($value),
+            };
+        }
+
+        return $fields;
+    }
+
+    /**
+     * Send one request, and turn what comes back — or what never arrives —
+     * into this client's answer.
+     *
+     * @param  Closure(): Response  $send
+     */
+    private function dispatch(string $method, string $url, Closure $send): ImsResponse
+    {
+        try {
+            $response = $send();
         } catch (ConnectionException $exception) {
             $failure = new ImsConnectionException(
                 "Could not reach IMS at {$url}: {$exception->getMessage()}",
@@ -307,7 +393,7 @@ final class ImsConnection
         return $imsResponse;
     }
 
-    private function pendingRequest(): PendingRequest
+    private function pendingRequest(string $method = 'GET', bool $json = true): PendingRequest
     {
         if ($this->url === '') {
             throw ImsConfigurationException::missingUrl();
@@ -319,7 +405,7 @@ final class ImsConnection
 
         $headers = [
             'Accept' => 'application/json',
-            'Content-Type' => 'application/json',
+            ...($json ? ['Content-Type' => 'application/json'] : []),
             ...$this->headers,
         ];
 
@@ -336,14 +422,17 @@ final class ImsConnection
             ->withHeaders($headers)
             ->timeout($this->timeout)
             ->connectTimeout($this->connectTimeout)
-            ->acceptJson()
-            ->asJson();
+            ->acceptJson();
+
+        if ($json) {
+            $request = $request->asJson();
+        }
 
         if ($this->retryTimes > 1) {
             $request = $request->retry(
                 times: $this->retryTimes,
                 sleepMilliseconds: $this->backoff(),
-                when: $this->shouldRetry(),
+                when: $this->shouldRetry($method),
                 throw: false,
             );
         }
@@ -381,13 +470,26 @@ final class ImsConnection
      * itself failing, the request never arriving. Never a refusal — a 422 is
      * IMS's answer, and asking again gets the same one.
      *
+     * A POST is the exception, because a POST records something. IMS either
+     * refused the request or it did not, and after a timeout or a 500 nobody
+     * knows which: asking again can sell the same basket twice. So a POST is
+     * only tried again where repeating it is safe — when it was sent with an
+     * `Idempotency-Key`, which is exactly what makes a repeat answer with the
+     * first attempt's answer rather than recording a second sale.
+     *
+     * A 429 is different: the allowance is counted before the request reaches
+     * anything that writes, so nothing was recorded and a POST may be sent
+     * again whatever it carries.
+     *
      * @return Closure(Throwable): bool
      */
-    private function shouldRetry(): Closure
+    private function shouldRetry(string $method): Closure
     {
-        return static function (Throwable $exception): bool {
+        $repeatable = $method !== 'POST' || $this->hasIdempotencyKey();
+
+        return static function (Throwable $exception) use ($repeatable): bool {
             if ($exception instanceof ConnectionException) {
-                return true;
+                return $repeatable;
             }
 
             if (! $exception instanceof RequestException) {
@@ -396,8 +498,26 @@ final class ImsConnection
 
             $status = $exception->response->status();
 
-            return $status === 429 || $status >= 500;
+            if ($status === 429) {
+                return true;
+            }
+
+            return $status >= 500 && $repeatable;
         };
+    }
+
+    /**
+     * Whether this connection carries a key that makes repeating a write safe.
+     */
+    private function hasIdempotencyKey(): bool
+    {
+        foreach ($this->headers as $name => $value) {
+            if (strcasecmp($name, 'Idempotency-Key') === 0 && $value !== '') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -511,7 +631,7 @@ final class ImsConnection
      */
     private function cacheablePaths(): array
     {
-        return ['me', 'branches', 'measurement-units', 'currencies', 'settings', 'enums', 'reports'];
+        return ['me', 'branches', 'measurement-units', 'currencies', 'fiscal-years', 'settings', 'enums', 'reports'];
     }
 
     /**

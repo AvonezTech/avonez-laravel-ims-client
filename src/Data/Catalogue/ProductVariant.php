@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AvonezImsClient\AvonezImsClient\Data\Catalogue;
 
+use AvonezImsClient\AvonezImsClient\Data\Media\Media;
 use AvonezImsClient\AvonezImsClient\Data\Shared\PriceTier;
 use AvonezImsClient\AvonezImsClient\Data\Shared\UnitConversion;
 use AvonezImsClient\AvonezImsClient\Support\Cast;
@@ -19,6 +20,11 @@ use Carbon\CarbonImmutable;
  * A variant need not price itself: `inheritsSalesPrice` tells you whether the
  * price list is its own or its product's, and `effectiveSalesPrice` is what it
  * sells at either way. The same holds for its specifications.
+ *
+ * Add-ons are the exception to that rule — they add up rather than override.
+ * `addOns` is what this variant was given of its own and `effectiveAddOns` is
+ * that plus everything its product offers, which is what a till showing extras
+ * has to read.
  */
 final readonly class ProductVariant
 {
@@ -30,6 +36,9 @@ final readonly class ProductVariant
      * @param  list<UnitConversion>  $unitConversions
      * @param  list<PriceTier>  $salesPrice
      * @param  list<PriceTier>  $effectiveSalesPrice
+     * @param  list<AddOn>  $addOns
+     * @param  list<AddOn>  $effectiveAddOns
+     * @param  list<Media>  $media
      * @param  array<string, mixed>  $raw
      */
     public function __construct(
@@ -53,6 +62,12 @@ final readonly class ProductVariant
         public readonly ?string $reorderLevel,
         public readonly ?string $reorderMeasurementUnit,
         public readonly ?Product $product,
+        /** The extras given to this variant in its own right. */
+        public readonly array $addOns,
+        /** What it actually offers: its own extras plus its product's. */
+        public readonly array $effectiveAddOns,
+        /** Only filled where you asked with include('media'). */
+        public readonly array $media,
         public readonly ?int $organizationId,
         public readonly ?int $branchId,
         public readonly ?CarbonImmutable $createdAt,
@@ -86,6 +101,9 @@ final readonly class ProductVariant
             reorderLevel: Cast::string($data, 'reorder_level'),
             reorderMeasurementUnit: Cast::string($data, 'reorder_measurement_unit'),
             product: Cast::object($data, 'product', Product::from(...)),
+            addOns: Cast::objects($data, 'add_ons', AddOn::from(...)),
+            effectiveAddOns: Cast::objects($data, 'effective_add_ons', AddOn::from(...)),
+            media: Cast::objects($data, 'media', Media::from(...)),
             organizationId: Cast::int($data, 'organization_id'),
             branchId: Cast::int($data, 'branch_id'),
             createdAt: Cast::date($data, 'created_at'),

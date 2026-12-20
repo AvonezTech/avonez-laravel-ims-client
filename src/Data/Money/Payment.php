@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AvonezImsClient\AvonezImsClient\Data\Money;
 
+use AvonezImsClient\AvonezImsClient\Data\Media\Media;
 use AvonezImsClient\AvonezImsClient\Data\People\Customer;
 use AvonezImsClient\AvonezImsClient\Data\People\Supplier;
 use AvonezImsClient\AvonezImsClient\Enums\PayableType;
@@ -33,6 +34,7 @@ final readonly class Payment
 
     /**
      * @param  list<PaymentLog>  $logs
+     * @param  list<Media>  $media
      * @param  array<string, mixed>  $raw
      */
     public function __construct(
@@ -62,6 +64,8 @@ final readonly class Payment
         public readonly ?Supplier $supplier,
         /** Only filled where you asked with include(paymentLogs). */
         public readonly array $logs,
+        /** The receipt or voucher behind it, where one was attached. include('media'). */
+        public readonly array $media,
         public readonly ?int $organizationId,
         public readonly ?int $branchId,
         public readonly ?CarbonImmutable $createdAt,
@@ -99,6 +103,7 @@ final readonly class Payment
             customer: Cast::object($data, 'customer', Customer::from(...)),
             supplier: Cast::object($data, 'supplier', Supplier::from(...)),
             logs: Cast::objects($data, 'logs', PaymentLog::from(...)),
+            media: Cast::objects($data, 'media', Media::from(...)),
             organizationId: Cast::int($data, 'organization_id'),
             branchId: Cast::int($data, 'branch_id'),
             createdAt: Cast::date($data, 'created_at'),

@@ -197,18 +197,20 @@ it('records money against a sale', function (): void {
         ->and(sentRequest()->data()['method'])->toBe('card');
 });
 
-it('reads the returns taken off one sale', function (): void {
+it('reads every return taken off one sale, not just the first page', function (): void {
     fakeIms('sale-returns');
 
+    // IMS paginates this endpoint, so a document's returns are asked for whole:
+    // a sale with more returns than the default page would otherwise read short.
     expect(ims()->sales()->returns(412)->first())->toBeInstanceOf(SaleReturn::class)
-        ->and(sentRequest()->url())->toBe('https://ims.example.test/api/v1/sales/412/returns');
+        ->and(sentRequest()->url())->toBe('https://ims.example.test/api/v1/sales/412/returns?per_page=all');
 });
 
-it('reads the money taken on one sale', function (): void {
+it('reads every payment taken on one sale', function (): void {
     fakeIms('payments');
 
     expect(ims()->sales()->payments(412)->first())->toBeInstanceOf(Payment::class)
-        ->and(sentRequest()->url())->toBe('https://ims.example.test/api/v1/sales/412/payments');
+        ->and(sentRequest()->url())->toBe('https://ims.example.test/api/v1/sales/412/payments?per_page=all');
 });
 
 it('lists sale returns on their own', function (): void {

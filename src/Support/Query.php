@@ -168,6 +168,34 @@ final class Query implements Arrayable
     }
 
     /**
+     * Read a report over whole fiscal years rather than between two dates.
+     * Named years settle the span, and `from` and `until` are then ignored.
+     *
+     * Several at once read as one period, from the earliest start to the
+     * latest end — not as a comparison between the years.
+     *
+     * Each year goes over the wire as its own `fiscal_year[n]`, because IMS
+     * reads the parameter as a list: a comma-joined string is not a number and
+     * would be dropped, leaving a report that quietly answered about this
+     * month instead.
+     *
+     * ```php
+     * Query::make()->fiscalYear(2);
+     * Query::make()->fiscalYear(1, 2);   // the two years as one span
+     * ```
+     */
+    public function fiscalYear(int|string ...$years): self
+    {
+        $query = $this;
+
+        foreach (array_values($years) as $index => $year) {
+            $query = $query->set("fiscal_year[{$index}]", $year);
+        }
+
+        return $query;
+    }
+
+    /**
      * Include the soft-deleted records — withdrawn catalogue, voided
      * documents — alongside the live ones.
      */

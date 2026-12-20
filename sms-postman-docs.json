@@ -1,0 +1,972 @@
+{
+    "variable": [
+        {
+            "id": "baseUrl",
+            "key": "baseUrl",
+            "type": "string",
+            "name": "string",
+            "value": "{{ config(\"app.url\") }}"
+        }
+    ],
+    "info": {
+        "name": "SMS API Documentation",
+        "_postman_id": "fc830ac8-2a02-4708-9ed8-7e0c98552405",
+        "description": "Service-scoped subscription catalog, entitlements and usage API. Service tokens identify the service and its owning organization. Subscriber tokens identify a single local subscriber record.",
+        "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
+    },
+    "item": [
+        {
+            "name": "Service catalog",
+            "description": "All results are scoped to the service owning the bearer token.",
+            "item": [
+                {
+                    "name": "Service details",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/service",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/service"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":1,\"organization_id\":1,\"organization_avonez_id\":900,\"name\":\"Messaging\",\"slug\":\"messaging\",\"description\":null,\"allowed_currencies\":[\"USD\"]}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Service overview",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/overview",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/overview"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Service-scoped counts using the same status definitions as the panel."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"plans\":1,\"active_plans\":1,\"features\":1,\"live_subscriptions\":0,\"trialing\":0,\"past_due\":0,\"expiring_within_days\":7,\"expiring\":0,\"overdue\":0,\"trial_ending_within_days\":3,\"trial_ending\":0}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "List plans",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/plans",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/plans"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Includes inactive plans, pricing tiers, features and quotas."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[],\"current_page\":1,\"per_page\":50,\"total\":0}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Get plan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/plans\/:slug",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/plans\/:slug",
+                            "variable": [
+                                {
+                                    "id": "slug",
+                                    "key": "slug",
+                                    "value": "pro",
+                                    "description": "Plan slug."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":1,\"name\":\"Pro\",\"slug\":\"pro\",\"type\":\"user\",\"description\":null,\"is_free\":false,\"is_active\":true,\"prices\":[{\"amount\":10,\"currency\":\"USD\",\"quantity\":1,\"measurement_unit\":\"count-pcs\"}],\"trial_days\":0,\"billing_period\":1,\"billing_interval\":\"month\",\"grace_days\":0,\"features\":[]}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Resolve a price tier",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/plans\/:slug\/price",
+                            "query": [
+                                {
+                                    "key": "currency",
+                                    "value": "USD",
+                                    "description": "ISO 4217 currency code.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "quantity",
+                                    "value": "10",
+                                    "description": "Quantity in the chosen unit.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "unit",
+                                    "value": "count-pcs",
+                                    "description": "Optional measurement unit code.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/plans\/:slug\/price?currency=USD&quantity=10&unit=count-pcs",
+                            "variable": [
+                                {
+                                    "id": "slug",
+                                    "key": "slug",
+                                    "value": "pro",
+                                    "description": "Plan slug."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"currency\":\"RUB\",\"quantity\":1}"
+                        },
+                        "description": "Returns the highest quantity tier that applies. No matching tier returns 404."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"amount\":10,\"currency\":\"USD\",\"quantity\":1,\"measurement_unit\":\"count-pcs\"}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "List features",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/features",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/features"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[],\"current_page\":1,\"per_page\":50,\"total\":0}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Get feature",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/features\/:slug",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/features\/:slug",
+                            "variable": [
+                                {
+                                    "id": "slug",
+                                    "key": "slug",
+                                    "value": "messages",
+                                    "description": "Feature slug."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":1,\"name\":\"Messages\",\"slug\":\"messages\",\"description\":null,\"type\":\"consumable\",\"measurement_unit\":null}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "List subscriptions",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/subscriptions",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/subscriptions"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Includes historical subscriptions for the authenticated service."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[],\"current_page\":1,\"per_page\":50,\"total\":0}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "List service usage",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/usages",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/usages"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Current feature counters across subscribers, including direct grants."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[],\"current_page\":1,\"per_page\":50,\"total\":0}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Subscribers",
+            "description": "Select the exact subscriber by type and subscriber ID.",
+            "item": [
+                {
+                    "name": "Authenticated subscriber",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/subscriber",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/subscriber"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Identify the subscriber associated with a subscriber token."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":1,\"name\":\"Subscriber\",\"email\":null,\"type\":\"user\",\"service_id\":1}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Subscriber subscriptions",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/subscribers\/:type\/:subscriber\/subscriptions",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/subscribers\/:type\/:subscriber\/subscriptions",
+                            "variable": [
+                                {
+                                    "id": "type",
+                                    "key": "type",
+                                    "value": "branch",
+                                    "description": "Subscriber type."
+                                },
+                                {
+                                    "id": "subscriber",
+                                    "key": "subscriber",
+                                    "value": "123",
+                                    "description": "Subscriber record ID."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Historical and current subscriptions for this service."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[],\"current_page\":1,\"per_page\":50,\"total\":0}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Subscription status",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/subscribers\/:type\/:subscriber\/status",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/subscribers\/:type\/:subscriber\/status",
+                            "variable": [
+                                {
+                                    "id": "type",
+                                    "key": "type",
+                                    "value": "branch",
+                                    "description": "Subscriber type."
+                                },
+                                {
+                                    "id": "subscriber",
+                                    "key": "subscriber",
+                                    "value": "123",
+                                    "description": "Subscriber record ID."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The latest subscription for this service, including trial and grace-period status."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":1,\"subscriber_type\":\"user\",\"subscriber_id\":123,\"status\":\"active\",\"valid\":true,\"on_trial\":false,\"on_grace_period\":false,\"expired\":false,\"past_due\":false,\"starts_at\":\"2026-12-01T00:00:00.000000Z\",\"ends_at\":null,\"trial_ends_at\":null,\"cancelled_at\":null,\"renewed_at\":null,\"plan\":{\"id\":1,\"name\":\"Free\",\"slug\":\"free\",\"type\":\"user\",\"description\":null,\"is_free\":true,\"is_active\":true,\"prices\":[],\"trial_days\":0,\"billing_period\":1,\"billing_interval\":\"month\",\"grace_days\":0,\"features\":[]}}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Subscriber feature entitlements",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/subscribers\/:type\/:subscriber\/features",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/subscribers\/:type\/:subscriber\/features",
+                            "variable": [
+                                {
+                                    "id": "type",
+                                    "key": "type",
+                                    "value": "branch",
+                                    "description": "Subscriber type."
+                                },
+                                {
+                                    "id": "subscriber",
+                                    "key": "subscriber",
+                                    "value": "123",
+                                    "description": "Subscriber record ID."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Includes direct grants and plan entitlements for this service."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"name\":\"Messages\",\"slug\":\"messages\",\"type\":\"consumable\",\"limit\":\"100\",\"used\":\"20\",\"remaining\":\"80\",\"overage\":\"0\",\"unlimited\":false,\"applicable\":true,\"percentage\":\"20%\",\"validUntil\":null,\"overageAvailable\":false,\"unitPrice\":null,\"resetPeriod\":null,\"resetInterval\":null}]}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Direct feature grants",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/subscribers\/:type\/:subscriber\/grants",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/subscribers\/:type\/:subscriber\/grants",
+                            "variable": [
+                                {
+                                    "id": "type",
+                                    "key": "type",
+                                    "value": "organization",
+                                    "description": "Subscriber type."
+                                },
+                                {
+                                    "id": "subscriber",
+                                    "key": "subscriber",
+                                    "value": "123",
+                                    "description": "Subscriber record ID."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Grants are additive to plan quotas and survive plan changes."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[],\"current_page\":1,\"per_page\":50,\"total\":0}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Feature usage",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/subscribers\/:type\/:subscriber\/usages",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/subscribers\/:type\/:subscriber\/usages",
+                            "variable": [
+                                {
+                                    "id": "type",
+                                    "key": "type",
+                                    "value": "user",
+                                    "description": "Subscriber type."
+                                },
+                                {
+                                    "id": "subscriber",
+                                    "key": "subscriber",
+                                    "value": "123",
+                                    "description": "Subscriber record ID."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Current counters and reset times for this service."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[],\"current_page\":1,\"per_page\":50,\"total\":0}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Feature availability",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/subscribers\/:type\/:subscriber\/features\/:slug\/availability",
+                            "query": [
+                                {
+                                    "key": "units",
+                                    "value": "1",
+                                    "description": "Positive decimal quantity.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/subscribers\/:type\/:subscriber\/features\/:slug\/availability?units=1",
+                            "variable": [
+                                {
+                                    "id": "type",
+                                    "key": "type",
+                                    "value": "organization",
+                                    "description": "Subscriber type."
+                                },
+                                {
+                                    "id": "subscriber",
+                                    "key": "subscriber",
+                                    "value": "123",
+                                    "description": "Subscriber record ID."
+                                },
+                                {
+                                    "id": "slug",
+                                    "key": "slug",
+                                    "value": "messages",
+                                    "description": "Feature slug."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"units\":4326.41688}"
+                        },
+                        "description": "Pass units to check whether the requested quantity can be consumed."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"feature\":\"messages\",\"units\":\"1\",\"available\":true}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Consume feature",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/subscribers\/:type\/:subscriber\/features\/:slug\/consume",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/subscribers\/:type\/:subscriber\/features\/:slug\/consume",
+                            "variable": [
+                                {
+                                    "id": "type",
+                                    "key": "type",
+                                    "value": "branch",
+                                    "description": "Subscriber type."
+                                },
+                                {
+                                    "id": "subscriber",
+                                    "key": "subscriber",
+                                    "value": "123",
+                                    "description": "Subscriber record ID."
+                                },
+                                {
+                                    "id": "slug",
+                                    "key": "slug",
+                                    "value": "messages",
+                                    "description": "Feature slug."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "order-123"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"units\":\"1\"}"
+                        },
+                        "description": "Atomically consumes a positive quantity. Reuse an idempotency key only for an identical request."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"name\":\"Messages\",\"slug\":\"messages\",\"type\":\"consumable\",\"limit\":\"100\",\"used\":\"1.00000000\",\"remaining\":\"99.00000000\",\"overage\":\"0\",\"unlimited\":false,\"applicable\":true,\"percentage\":\"1%\",\"validUntil\":null,\"overageAvailable\":false,\"unitPrice\":null,\"resetPeriod\":null,\"resetInterval\":null}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\":\"Idempotency key already used for a different request.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Release feature usage",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/subscribers\/:type\/:subscriber\/features\/:slug\/release",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/subscribers\/:type\/:subscriber\/features\/:slug\/release",
+                            "variable": [
+                                {
+                                    "id": "type",
+                                    "key": "type",
+                                    "value": "user",
+                                    "description": "Subscriber type."
+                                },
+                                {
+                                    "id": "subscriber",
+                                    "key": "subscriber",
+                                    "value": "123",
+                                    "description": "Subscriber record ID."
+                                },
+                                {
+                                    "id": "slug",
+                                    "key": "slug",
+                                    "value": "seats",
+                                    "description": "Feature slug."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "release-123"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"units\":\"1\"}"
+                        },
+                        "description": "Releases previously consumed limit-type units."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"name\":\"Seats\",\"slug\":\"seats\",\"type\":\"limit\",\"limit\":\"10\",\"used\":\"1.00000000\",\"remaining\":\"9.00000000\",\"overage\":\"0\",\"unlimited\":false,\"applicable\":true,\"percentage\":\"10%\",\"validUntil\":null,\"overageAvailable\":false,\"unitPrice\":null,\"resetPeriod\":null,\"resetInterval\":null}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Invalid or expired service token.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "key",
+                "type": "string"
+            }
+        ]
+    }
+}

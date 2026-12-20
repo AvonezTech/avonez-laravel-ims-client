@@ -213,7 +213,8 @@
                         "USD": "USD: US Dollar ($)"
                     }
                 }
-            ]
+            ],
+            "managed_in": "admin"
         },
         {
             "group": "inventory",
@@ -239,7 +240,8 @@
                     "scope": null,
                     "options": null
                 }
-            ]
+            ],
+            "managed_in": "admin"
         },
         {
             "group": "printing",
@@ -346,7 +348,8 @@
                     "scope": null,
                     "options": null
                 }
-            ]
+            ],
+            "managed_in": "admin"
         },
         {
             "group": "catalog",
@@ -402,7 +405,8 @@
                         "branch": "Each branch — its own, and only its own"
                     }
                 }
-            ]
+            ],
+            "managed_in": "organization"
         },
         {
             "group": "personal_preference",
@@ -466,7 +470,8 @@
                     "scope": null,
                     "options": null
                 }
-            ]
+            ],
+            "managed_in": "dev"
         }
     ]
 }

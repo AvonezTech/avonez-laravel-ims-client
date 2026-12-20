@@ -194,23 +194,27 @@ final class SaleApiHelper extends ApiHelper
     /**
      * What has come back off a sale.
      *
+     * Everything hanging off the one document, in one answer: IMS paginates
+     * this endpoint, so asking for a page of it would quietly leave the rest
+     * of a sale's returns out.
+     *
      * @param  array<string, mixed>|Query  $query
      * @return Collection<int, SaleReturn>
      */
     public function returns(int|string $id, array|Query $query = []): Collection
     {
-        return $this->collect(self::PATH.'/'.$this->key($id).'/returns', $query, SaleReturn::from(...));
+        return $this->collectAll(self::PATH.'/'.$this->key($id).'/returns', $query, SaleReturn::from(...));
     }
 
     /**
-     * The money taken for a sale.
+     * The money taken for a sale: every payment against it, in one answer.
      *
      * @param  array<string, mixed>|Query  $query
      * @return Collection<int, Payment>
      */
     public function payments(int|string $id, array|Query $query = []): Collection
     {
-        return $this->collect(self::PATH.'/'.$this->key($id).'/payments', $query, Payment::from(...));
+        return $this->collectAll(self::PATH.'/'.$this->key($id).'/payments', $query, Payment::from(...));
     }
 
     // -----------------------------------------------------------------

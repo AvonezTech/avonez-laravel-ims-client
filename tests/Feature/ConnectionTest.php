@@ -198,3 +198,24 @@ it('exposes the connection for an endpoint the package has not wrapped', functio
         ->and($response->data())->toBe(['anything' => true])
         ->and(sentRequest()->url())->toBe(TestCase::URL.'/api/v1/some/new/endpoint');
 });
+
+it('sends an idempotency key, so a write that is retried is not recorded twice', function (): void {
+    fakeIms('sale-created');
+
+    ims()->forBranch(2)->sales()->withIdempotencyKey('till-3-basket-8812')->create(['customer_id' => 1]);
+
+    expect(sentRequest()->hasHeader('Idempotency-Key', 'till-3-basket-8812'))->toBeTrue()
+        ->and(sentRequest()->hasHeader('X-Branch', '2'))->toBeTrue();
+});
+
+it('keeps an idempotency key off the next call', function (): void {
+    fakeIms('sale-created');
+
+    $sales = ims()->forBranch(2)->sales();
+
+    $sales->withIdempotencyKey('till-3-basket-8812')->create(['customer_id' => 1]);
+    $sales->create(['customer_id' => 1]);
+
+    expect(sentRequest(0)->hasHeader('Idempotency-Key'))->toBeTrue()
+        ->and(sentRequest(1)->hasHeader('Idempotency-Key'))->toBeFalse();
+});

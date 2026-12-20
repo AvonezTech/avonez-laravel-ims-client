@@ -205,7 +205,7 @@ final class PurchaseApiHelper extends ApiHelper
      */
     public function returns(int|string $id, array|Query $query = []): Collection
     {
-        return $this->collect(self::PATH.'/'.$this->key($id).'/returns', $query, PurchaseReturn::from(...));
+        return $this->collectAll(self::PATH.'/'.$this->key($id).'/returns', $query, PurchaseReturn::from(...));
     }
 
     /**
@@ -216,7 +216,7 @@ final class PurchaseApiHelper extends ApiHelper
      */
     public function payments(int|string $id, array|Query $query = []): Collection
     {
-        return $this->collect(self::PATH.'/'.$this->key($id).'/payments', $query, Payment::from(...));
+        return $this->collectAll(self::PATH.'/'.$this->key($id).'/payments', $query, Payment::from(...));
     }
 
     // -----------------------------------------------------------------

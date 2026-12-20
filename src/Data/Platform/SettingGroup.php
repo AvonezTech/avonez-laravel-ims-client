@@ -9,6 +9,12 @@ use AvonezImsClient\AvonezImsClient\Support\Concerns\HasRawPayload;
 
 /**
  * The settings of one part of IMS, grouped as its own screens group them.
+ *
+ * `scope` is where this group's values in force came from: `organization` has
+ * been set for the business, and no scope at all is the default written into
+ * IMS. `managedIn` is the panel it is changed from — `admin` for a branch's
+ * settings, `organization` for the business's, `dev` for the platform's — so a
+ * client can say where to go rather than leave somebody hunting for the page.
  */
 final readonly class SettingGroup
 {
@@ -21,6 +27,9 @@ final readonly class SettingGroup
     public function __construct(
         public readonly string $group,
         public readonly ?string $label,
+        public readonly ?string $scope,
+        /** `admin`, `organization` or `dev`. */
+        public readonly ?string $managedIn,
         public readonly array $settings,
         public readonly array $raw = [],
     ) {}
@@ -33,6 +42,8 @@ final readonly class SettingGroup
         return new self(
             group: Cast::requiredString($data, 'group'),
             label: Cast::string($data, 'label'),
+            scope: Cast::string($data, 'scope'),
+            managedIn: Cast::string($data, 'managed_in'),
             settings: Cast::objects($data, 'settings', Setting::from(...)),
             raw: $data,
         );

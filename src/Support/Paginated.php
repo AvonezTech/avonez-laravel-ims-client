@@ -104,12 +104,28 @@ final class Paginated implements Arrayable, Countable, IteratorAggregate
     }
 
     /**
+     * Every row as IMS sent it.
+     *
      * @return list<array<string, mixed>>
      */
     public function toArray(): array
     {
         return array_map(
-            static fn (mixed $row): array => $row instanceof Arrayable ? $row->toArray() : (array) $row,
+            static function (mixed $row): array {
+                if ($row instanceof Arrayable) {
+                    /** @var array<string, mixed> */
+                    return $row->toArray();
+                }
+
+                // Every data object of this client keeps the payload on toArray(),
+                // so a page answers payloads rather than a cast of its own.
+                if (is_object($row) && method_exists($row, 'toArray')) {
+                    /** @var array<string, mixed> */
+                    return (array) $row->toArray();
+                }
+
+                return (array) $row;
+            },
             $this->data,
         );
     }

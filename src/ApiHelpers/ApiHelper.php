@@ -87,6 +87,30 @@ abstract class ApiHelper
     }
 
     /**
+     * Make the next write safe to send twice.
+     *
+     * A till that loses its connection halfway through recording a sale does
+     * not know whether the sale was recorded, and the only sensible thing it
+     * can do is send it again. Send a key of your own per logical operation —
+     * the basket, not the attempt — and IMS answers the second request with
+     * the first one's answer instead of recording the trade twice.
+     *
+     * ```php
+     * Ims::forBranch(2)->sales()->withIdempotencyKey("till-3-basket-{$basket->id}")->create($payload);
+     * ```
+     *
+     * Three things follow, and a client that retries has to know them: the
+     * same key with a different body is a 422, because it means the key was
+     * reused for a second operation; a first attempt still in flight is a 409,
+     * which is not the same as one that failed; and only a POST is remembered,
+     * for 24 hours, against this key.
+     */
+    public function withIdempotencyKey(string $key): static
+    {
+        return $this->withConnection($this->connection->withHeaders(['Idempotency-Key' => $key]));
+    }
+
+    /**
      * Why the last lenient call did not go through, where one did not.
      */
     public function failure(): ?ImsFailure
@@ -378,6 +402,42 @@ abstract class ApiHelper
         }
 
         return Paginated::from($response->body(), $factory);
+    }
+
+    /**
+     * Send a file, and read back the record IMS answered with.
+     *
+     * `$spoof` is the method IMS routes the endpoint under where that is not
+     * POST: PHP reads an uploaded file out of a POST and nothing else, so a
+     * `PUT` is sent as a POST carrying `_method`.
+     *
+     * @template TData
+     *
+     * @param  array<string, mixed>  $payload
+     * @param  callable(array<string, mixed>): TData  $factory
+     * @return TData|null
+     */
+    protected function sendFile(
+        string $path,
+        string $field,
+        string $contents,
+        string $filename,
+        array $payload,
+        callable $factory,
+        ?string $spoof = null,
+    ): mixed {
+        $response = $this->send(
+            fn (ImsConnection $connection): ImsResponse => $connection->postFile(
+                $path,
+                $field,
+                $contents,
+                $filename,
+                $payload,
+                $spoof,
+            ),
+        );
+
+        return $response instanceof ImsResponse ? $factory($response->data()) : null;
     }
 
     /**

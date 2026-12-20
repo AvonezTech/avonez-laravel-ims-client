@@ -153,3 +153,9 @@ it('resolves either style to the array the HTTP client wants', function (): void
 it('keeps the last value set for a key', function (): void {
     expect(Query::make()->perPage(10)->perPage(200)->toArray())->toBe(['per_page' => 200]);
 });
+
+it('sends each fiscal year as its own parameter, because IMS reads a list', function (): void {
+    expect(Query::make()->fiscalYear(2)->toArray())->toBe(['fiscal_year[0]' => 2])
+        ->and(Query::make()->fiscalYear(1, 2)->toArray())
+        ->toBe(['fiscal_year[0]' => 1, 'fiscal_year[1]' => 2]);
+});

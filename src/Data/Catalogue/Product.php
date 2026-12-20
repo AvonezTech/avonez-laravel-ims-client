@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AvonezImsClient\AvonezImsClient\Data\Catalogue;
 
+use AvonezImsClient\AvonezImsClient\Data\Media\Media;
 use AvonezImsClient\AvonezImsClient\Data\Shared\PriceTier;
 use AvonezImsClient\AvonezImsClient\Data\Shared\UnitConversion;
 use AvonezImsClient\AvonezImsClient\Support\Cast;
@@ -36,6 +37,8 @@ final readonly class Product
      * @param  list<ProductVariant>  $variants
      * @param  list<SubItem>  $subItems
      * @param  list<RecipeLine>  $recipes
+     * @param  list<AddOn>  $addOns
+     * @param  list<Media>  $media
      * @param  array<string, mixed>  $raw
      */
     public function __construct(
@@ -64,6 +67,13 @@ final readonly class Product
         public readonly array $variants,
         public readonly array $subItems,
         public readonly array $recipes,
+        /**
+         * The extras offered with it, which every variant of it is offered
+         * too. Only filled where you asked with include('addOns').
+         */
+        public readonly array $addOns,
+        /** Only filled where you asked with include('media'). */
+        public readonly array $media,
         public readonly ?int $organizationId,
         public readonly ?int $branchId,
         public readonly ?CarbonImmutable $createdAt,
@@ -103,6 +113,8 @@ final readonly class Product
             variants: Cast::objects($data, 'variants', ProductVariant::from(...)),
             subItems: Cast::objects($data, 'sub_items', SubItem::from(...)),
             recipes: Cast::objects($data, 'recipes', RecipeLine::from(...)),
+            addOns: Cast::objects($data, 'add_ons', AddOn::from(...)),
+            media: Cast::objects($data, 'media', Media::from(...)),
             organizationId: Cast::int($data, 'organization_id'),
             branchId: Cast::int($data, 'branch_id'),
             createdAt: Cast::date($data, 'created_at'),

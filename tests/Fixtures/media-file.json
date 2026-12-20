@@ -1,0 +1,19 @@
+{
+    "data": {
+        "id": 123,
+        "name": "product-photo",
+        "file_name": "IMG_1234.jpg",
+        "mime_type": "image/jpeg",
+        "size": 245760,
+        "width": 1920,
+        "height": 1080,
+        "disk": "local",
+        "url": "https://ims.example.com/api/v1/media/123/IMG_1234.jpg",
+        "is_image": true,
+        "readable_size": "240 KB",
+        "organization_id": 1,
+        "branch_id": 5,
+        "created_at": "2026-12-19T18:30:00+00:00",
+        "updated_at": "2026-12-19T18:30:00+00:00"
+    }
+}

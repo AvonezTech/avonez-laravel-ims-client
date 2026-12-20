@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AvonezImsClient\AvonezImsClient\Data\Catalogue;
 
+use AvonezImsClient\AvonezImsClient\Data\Media\Media;
 use AvonezImsClient\AvonezImsClient\Data\Shared\PriceTier;
 use AvonezImsClient\AvonezImsClient\Support\Cast;
 use AvonezImsClient\AvonezImsClient\Support\Concerns\HasRawPayload;
@@ -24,6 +25,7 @@ final readonly class Bundle
     /**
      * @param  list<PriceTier>  $salesPrice
      * @param  list<BundleItem>  $items
+     * @param  list<Media>  $media
      * @param  array<string, mixed>  $raw
      */
     public function __construct(
@@ -35,6 +37,8 @@ final readonly class Bundle
         public readonly array $salesPrice,
         public readonly bool $isActive,
         public readonly array $items,
+        /** Only filled where you asked with include('media'). */
+        public readonly array $media,
         public readonly ?int $organizationId,
         public readonly ?int $branchId,
         public readonly ?CarbonImmutable $createdAt,
@@ -57,6 +61,7 @@ final readonly class Bundle
             salesPrice: Cast::objects($data, 'sales_price', PriceTier::from(...)),
             isActive: Cast::bool($data, 'is_active'),
             items: Cast::objects($data, 'items', BundleItem::from(...)),
+            media: Cast::objects($data, 'media', Media::from(...)),
             organizationId: Cast::int($data, 'organization_id'),
             branchId: Cast::int($data, 'branch_id'),
             createdAt: Cast::date($data, 'created_at'),

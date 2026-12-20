@@ -6,6 +6,7 @@ namespace AvonezImsClient\AvonezImsClient;
 
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Buying\PurchaseApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Buying\PurchaseReturnApiHelper;
+use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\AddOnApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\BrandApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\BundleApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\CategoryApiHelper;
@@ -14,12 +15,14 @@ use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\ProductTypeApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\ProductVariantApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\RecipeApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\SubItemApiHelper;
+use AvonezImsClient\AvonezImsClient\ApiHelpers\Media\MediaApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Money\PaymentApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\People\CustomerApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\People\SupplierApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Platform\BranchApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Platform\CurrencyApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Platform\EnumApiHelper;
+use AvonezImsClient\AvonezImsClient\ApiHelpers\Platform\FiscalYearApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Platform\MeApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Platform\MeasurementUnitApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Platform\SettingApiHelper;
@@ -117,6 +120,20 @@ class AvonezImsClient
     }
 
     /**
+     * Make the next write safe to send twice: IMS answers a repeat of the same
+     * key with the first request's answer rather than recording the trade
+     * again. A key is yours to make up, one per logical operation.
+     *
+     * ```php
+     * Ims::withIdempotencyKey("till-3-basket-{$basket->id}")->sales()->create($payload);
+     * ```
+     */
+    public function withIdempotencyKey(string $key): static
+    {
+        return new static($this->connection->withHeaders(['Idempotency-Key' => $key]), $this->perPage);
+    }
+
+    /**
      * Stop throwing on a refusal: a failed call answers null, or an empty
      * page, and the reason is kept on the helper's `failure()`.
      */
@@ -211,6 +228,15 @@ class AvonezImsClient
     }
 
     /**
+     * The years the books are read by, with the one today falls in marked.
+     * Reports take them in place of two dates.
+     */
+    public function fiscalYears(): FiscalYearApiHelper
+    {
+        return $this->helper(FiscalYearApiHelper::class);
+    }
+
+    /**
      * The settings in force, read-only.
      */
     public function settings(): SettingApiHelper
@@ -274,6 +300,24 @@ class AvonezImsClient
     public function bundles(): BundleApiHelper
     {
         return $this->helper(BundleApiHelper::class);
+    }
+
+    /**
+     * Optional extras offered with something: a sauce with a meal, gift wrap
+     * with a gift.
+     */
+    public function addOns(): AddOnApiHelper
+    {
+        return $this->helper(AddOnApiHelper::class);
+    }
+
+    /**
+     * The business's media library: upload a file once, and point at it from
+     * everywhere it belongs.
+     */
+    public function media(): MediaApiHelper
+    {
+        return $this->helper(MediaApiHelper::class);
     }
 
     // -----------------------------------------------------------------

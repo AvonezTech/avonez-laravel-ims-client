@@ -106,6 +106,34 @@ final readonly class Report
     }
 
     /**
+     * The fiscal years this report was actually read over, in the order they
+     * run — empty where it was asked about dates instead.
+     *
+     * IMS echoes back the years that exist, so a client that named one which
+     * does not can tell that from a year whose figures are simply empty.
+     *
+     * @return list<int>
+     */
+    public function fiscalYearIds(): array
+    {
+        $ids = $this->filters['fiscal_year_ids'] ?? null;
+
+        if (! is_array($ids)) {
+            return [];
+        }
+
+        $out = [];
+
+        foreach ($ids as $id) {
+            if (is_numeric($id)) {
+                $out[] = (int) $id;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * The currency every figure in this answer is in.
      */
     public function currency(): ?string

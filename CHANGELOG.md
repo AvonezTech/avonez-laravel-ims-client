@@ -2,6 +2,55 @@
 
 ## [Unreleased](https://github.com/avonez-tech/avonez-laravel-ims-client/compare/Namespace fix...HEAD)
 
+### Added
+
+- `Ims::media()` for the business's media library: `upload()` (an `UploadedFile`,
+  a path or any `SplFileInfo`), `uploadContents()`, `replace()`, `rename()`,
+  `list()`, `images()`, `find()` and `delete()`, with a `Media` data object.
+  Attach a file to a product, variant, brand, category, product type, sub-item,
+  bundle or payment by sending `media`, which `Media::attachment()` shapes, and
+  read it back with `include('media')`.
+- `Ims::addOns()` for the extras sold with something — full CRUD, `restore()`,
+  and an `AddOn` data object with `priceIn()`. Products and variants now read
+  `addOns`, and a variant also reads `effectiveAddOns`: its own extras plus its
+  product's, which is what a till showing extras has to read.
+- `Ims::fiscalYears()` — `all()`, `current()`, `find()` and `covering()` — and a
+  `fiscalYear:` argument on every report, which settles the span without a
+  client having to know when a year starts. `Report::fiscalYearIds()` says which
+  years IMS actually read, and `Query::fiscalYear()` sends them as the list IMS
+  expects.
+- `withIdempotencyKey()` on the client and on every helper, so a write that a
+  till may send twice is recorded once.
+- `ReportGrouping::Category`, which the sales and purchases reports now cut by.
+- `SettingGroup::$scope` and `$managedIn`: where a group's values were set, and
+  which panel changes them.
+- `AdjustmentKind` — `Discount`, `Charge`, `Tax` — the vocabulary IMS answers on
+  a document's adjustment lines.
+
+### Changed
+
+- The reference endpoints cached for an hour now include `fiscal-years`.
+- The connection sends a multipart body where IMS takes a file, and spoofs the
+  method IMS routes it under, because PHP reads an uploaded file out of a POST
+  and nothing else.
+- The report methods take `fiscalYear` before their trailing `$query`, so a call
+  that passed `$query` positionally has to name it instead.
+
+### Fixed
+
+- `inventories()->writeOff()` answered a batch with an id of 0 and nothing else:
+  IMS answers the written-down batch *and* the log it wrote, so the call now
+  answers a `WriteOffResult` with `inventory`, `log` and a `cost()` of what was
+  written off. A caller reading the batch back wants `->inventory`.
+- A POST is no longer sent again after a timeout or a 500 unless it carried an
+  `Idempotency-Key`, so a sale is not recorded twice where the answer, and not
+  the sale, is what went missing. A 429 is still waited out and retried.
+- A sale's or a purchase's returns and payments are asked for whole. They are
+  paginated at the server, so a document with more than a page of either read
+  short and quietly lost the rest.
+- A page answers `toArray()` as the rows IMS sent, like every data object does,
+  rather than a cast of the object's own properties.
+
 ## [Namespace fix](https://github.com/avonez-tech/avonez-laravel-ims-client/compare/v1.0.0...Namespace fix) - 2026-12-09
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->

@@ -264,3 +264,55 @@ it('lists bundles with the items inside them', function (): void {
         ->and($bundle->items[0]->quantity)->toBe('6.00')
         ->and($bundle->items[0]->measurementUnitSymbol)->toBe('pcs');
 });
+
+it('reads the extras and the files a product carries, where they were asked for', function (): void {
+    fakeIms(['data' => [
+        'id' => 11,
+        'name' => 'Pizza',
+        'add_ons' => [
+            ['id' => 2, 'name' => 'Extra cheese', 'sales_price' => [
+                ['amount' => '50.00', 'currency' => 'NPR', 'quantity' => '1.00', 'measurement_unit' => 'count-pcs'],
+            ]],
+        ],
+        'media' => [
+            ['id' => 123, 'name' => 'front', 'is_image' => true, 'pivot' => ['sort_order' => 1]],
+        ],
+    ]]);
+
+    $product = ims()->products()->find(11, Query::make()->include('addOns', 'media'));
+
+    expect($product?->addOns)->toHaveCount(1)
+        ->and($product?->addOns[0]->name)->toBe('Extra cheese')
+        ->and($product?->addOns[0]->priceIn('NPR')?->amount)->toBe('50.00')
+        ->and($product?->media)->toHaveCount(1)
+        ->and($product?->media[0]->sortOrder)->toBe(1)
+        ->and(sentRequest()->url())->toContain('include=addOns%2Cmedia');
+});
+
+it('reads what a variant offers of its own beside what it offers in all', function (): void {
+    fakeIms(['data' => [
+        'id' => 44,
+        'product_id' => 11,
+        'name' => 'Large',
+        'add_ons' => [['id' => 5, 'name' => 'Stuffed crust']],
+        'effective_add_ons' => [
+            ['id' => 2, 'name' => 'Extra cheese'],
+            ['id' => 5, 'name' => 'Stuffed crust'],
+        ],
+    ]]);
+
+    $variant = ims()->productVariants()->find(44);
+
+    // Add-ons add up rather than override: a till showing extras reads the
+    // effective list, which is the variant's own plus its product's.
+    expect($variant?->addOns)->toHaveCount(1)
+        ->and($variant?->effectiveAddOns)->toHaveCount(2)
+        ->and($variant?->effectiveAddOns[0]->name)->toBe('Extra cheese');
+});
+
+it('reads the files a product carries as nothing where none were asked for', function (): void {
+    fakeIms('products');
+
+    expect(ims()->products()->list()->first()->media)->toBe([])
+        ->and(ims()->products()->list()->first()->addOns)->toBe([]);
+});

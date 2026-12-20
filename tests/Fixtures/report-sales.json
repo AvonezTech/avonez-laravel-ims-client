@@ -7,6 +7,7 @@
             "until": "2026-12-09T23:59:59+00:00",
             "currency": "USD",
             "branch_id": null,
+            "fiscal_year_ids": [],
             "options": {
                 "group_by": "product"
             }

@@ -134,14 +134,14 @@ it('reads the returns sent back off one purchase', function (): void {
     fakeIms('purchase-returns');
 
     expect(ims()->purchases()->returns(188)->first())->toBeInstanceOf(PurchaseReturn::class)
-        ->and(sentRequest()->url())->toBe('https://ims.example.test/api/v1/purchases/188/returns');
+        ->and(sentRequest()->url())->toBe('https://ims.example.test/api/v1/purchases/188/returns?per_page=all');
 });
 
 it('reads the money paid on one purchase', function (): void {
     fakeIms('payments');
 
     expect(ims()->purchases()->payments(188)->first())->toBeInstanceOf(Payment::class)
-        ->and(sentRequest()->url())->toBe('https://ims.example.test/api/v1/purchases/188/payments');
+        ->and(sentRequest()->url())->toBe('https://ims.example.test/api/v1/purchases/188/payments?per_page=all');
 });
 
 it('lists purchase returns on their own', function (): void {

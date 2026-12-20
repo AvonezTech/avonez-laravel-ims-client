@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Buying\PurchaseApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Buying\PurchaseReturnApiHelper;
+use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\AddOnApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\BrandApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\BundleApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\CategoryApiHelper;
@@ -12,12 +13,14 @@ use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\ProductTypeApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\ProductVariantApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\RecipeApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Catalogue\SubItemApiHelper;
+use AvonezImsClient\AvonezImsClient\ApiHelpers\Media\MediaApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Money\PaymentApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\People\CustomerApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\People\SupplierApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Platform\BranchApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Platform\CurrencyApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Platform\EnumApiHelper;
+use AvonezImsClient\AvonezImsClient\ApiHelpers\Platform\FiscalYearApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Platform\MeApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Platform\MeasurementUnitApiHelper;
 use AvonezImsClient\AvonezImsClient\ApiHelpers\Platform\SettingApiHelper;
@@ -79,6 +82,7 @@ it('exposes an ApiHelper for every group of the IMS API', function (string $meth
     ['branches', BranchApiHelper::class],
     ['measurementUnits', MeasurementUnitApiHelper::class],
     ['currencies', CurrencyApiHelper::class],
+    ['fiscalYears', FiscalYearApiHelper::class],
     ['settings', SettingApiHelper::class],
     ['enums', EnumApiHelper::class],
     ['categories', CategoryApiHelper::class],
@@ -89,6 +93,8 @@ it('exposes an ApiHelper for every group of the IMS API', function (string $meth
     ['subItems', SubItemApiHelper::class],
     ['recipes', RecipeApiHelper::class],
     ['bundles', BundleApiHelper::class],
+    ['addOns', AddOnApiHelper::class],
+    ['media', MediaApiHelper::class],
     ['customers', CustomerApiHelper::class],
     ['suppliers', SupplierApiHelper::class],
     ['storageAreas', StorageAreaApiHelper::class],

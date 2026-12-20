@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AvonezImsClient\AvonezImsClient\Data\Catalogue;
 
+use AvonezImsClient\AvonezImsClient\Data\Media\Media;
 use AvonezImsClient\AvonezImsClient\Support\Cast;
 use AvonezImsClient\AvonezImsClient\Support\Concerns\HasRawPayload;
 use Carbon\CarbonImmutable;
@@ -23,6 +24,7 @@ final readonly class Category
 
     /**
      * @param  list<Category>  $children
+     * @param  list<Media>  $media
      * @param  array<string, mixed>  $raw
      */
     public function __construct(
@@ -35,6 +37,8 @@ final readonly class Category
         public readonly ?Category $parent,
         public readonly array $children,
         public readonly ?int $productsCount,
+        /** Only filled where you asked with include('media'). */
+        public readonly array $media,
         public readonly ?int $organizationId,
         public readonly ?int $branchId,
         public readonly ?CarbonImmutable $createdAt,
@@ -58,6 +62,7 @@ final readonly class Category
             parent: Cast::object($data, 'parent', Category::from(...)),
             children: Cast::objects($data, 'children', Category::from(...)),
             productsCount: Cast::int($data, 'products_count'),
+            media: Cast::objects($data, 'media', Media::from(...)),
             organizationId: Cast::int($data, 'organization_id'),
             branchId: Cast::int($data, 'branch_id'),
             createdAt: Cast::date($data, 'created_at'),

@@ -220,3 +220,14 @@ it('asks for every record in one answer with per_page=all', function (): void {
     expect(sentRequest()->url())->toContain('per_page=all')
         ->and($products->first())->toBeInstanceOf(Product::class);
 });
+
+it('answers a page as the rows IMS sent, not a cast of its own', function (): void {
+    fakeIms(categoryPage(page: 1, lastPage: 1));
+
+    $rows = ims()->categories()->list()->toArray();
+
+    expect($rows)->toBe([
+        ['id' => 1, 'name' => 'Category 1', 'is_active' => true],
+        ['id' => 2, 'name' => 'Category 2', 'is_active' => true],
+    ]);
+});

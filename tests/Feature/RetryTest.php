@@ -147,3 +147,61 @@ it('reports a connection that never recovers', function (): void {
 
     expect(fn () => ims()->categories()->list())->toThrow(ImsConnectionException::class);
 });
+
+it('never sends a write again when nobody can tell whether it was recorded', function (): void {
+    fakeIms(['message' => 'Boom.'], 503);
+
+    // A POST records something. After a 500 nobody knows whether it did, and
+    // asking again can sell the same basket twice.
+    expect(fn () => ims()->forBranch(2)->sales()->create(['customer_id' => 1]))
+        ->toThrow(ImsServerException::class);
+
+    expect(Http::recorded())->toHaveCount(1);
+});
+
+it('sends a write again where the caller made repeating it safe', function (): void {
+    fakeImsSequence([
+        Http::response(['message' => 'Boom.'], 503),
+        Http::response(imsFixture('sale-created'), 201),
+    ]);
+
+    $sale = ims()->forBranch(2)->sales()
+        ->withIdempotencyKey('till-3-basket-8812')
+        ->create(['customer_id' => 1]);
+
+    expect($sale)->not->toBeNull()
+        ->and(Http::recorded())->toHaveCount(2);
+});
+
+it('does not send a write again when the connection never arrived either', function (): void {
+    $sequence = Http::fakeSequence(TestCase::URL.'/*');
+    $sequence->pushFailedConnection('Timed out.');
+    $sequence->pushResponse(Http::response(imsFixture('sale-created'), 201));
+
+    expect(fn () => ims()->forBranch(2)->sales()->create(['customer_id' => 1]))
+        ->toThrow(ImsConnectionException::class);
+
+    expect(Http::recorded())->toHaveCount(1);
+});
+
+it('sends a write again when the allowance ran out, because nothing was recorded', function (): void {
+    fakeImsSequence([
+        Http::response(['message' => 'Too many.'], 429, ['Retry-After' => '1']),
+        Http::response(imsFixture('sale-created'), 201),
+    ]);
+
+    ims()->forBranch(2)->sales()->create(['customer_id' => 1]);
+
+    expect(Http::recorded())->toHaveCount(2);
+});
+
+it('still tries an amendment again, because sending it twice changes nothing', function (): void {
+    fakeImsSequence([
+        Http::response(['message' => 'Boom.'], 503),
+        Http::response(imsFixture('category')),
+    ]);
+
+    ims()->categories()->update(4, ['name' => 'Soft drinks']);
+
+    expect(Http::recorded())->toHaveCount(2);
+});

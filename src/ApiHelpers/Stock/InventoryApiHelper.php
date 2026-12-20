@@ -8,6 +8,7 @@ use AvonezImsClient\AvonezImsClient\ApiHelpers\ApiHelper;
 use AvonezImsClient\AvonezImsClient\Data\Stock\Inventory;
 use AvonezImsClient\AvonezImsClient\Data\Stock\InventoryLog;
 use AvonezImsClient\AvonezImsClient\Data\Stock\RelocationResult;
+use AvonezImsClient\AvonezImsClient\Data\Stock\WriteOffResult;
 use AvonezImsClient\AvonezImsClient\Enums\InventoryAction;
 use AvonezImsClient\AvonezImsClient\Enums\WastageReason;
 use AvonezImsClient\AvonezImsClient\Support\DeleteResult;
@@ -308,7 +309,7 @@ final class InventoryApiHelper extends ApiHelper
         WastageReason|string $reason,
         ?string $measurementUnit = null,
         ?string $note = null,
-    ): ?Inventory {
+    ): ?WriteOffResult {
         return $this->write(
             'POST',
             self::PATH.'/'.$this->key($id).'/write-off',
@@ -318,7 +319,7 @@ final class InventoryApiHelper extends ApiHelper
                 'measurement_unit' => $measurementUnit,
                 'note' => $note,
             ], static fn (mixed $value): bool => $value !== null),
-            Inventory::from(...),
+            WriteOffResult::from(...),
         );
     }
 

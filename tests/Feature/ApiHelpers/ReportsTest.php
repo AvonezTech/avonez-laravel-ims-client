@@ -193,3 +193,39 @@ it('reports in one branch when asked to', function (): void {
 
     expect(sentRequest()->header('X-Branch'))->toBe(['2']);
 });
+
+it('reads a report over a fiscal year instead of between two dates', function (): void {
+    fakeIms('report-sales');
+
+    ims()->reports()->profitLoss(fiscalYear: 2);
+
+    // One parameter per year, because IMS reads `fiscal_year` as a list and
+    // would drop a comma-joined string — answering about this month instead.
+    expect(sentRequest()->url())
+        ->toContain('fiscal_year%5B0%5D=2')
+        ->and(sentRequest()->url())->not->toContain('from=');
+});
+
+it('reads several years as one span', function (): void {
+    fakeIms('report-sales');
+
+    ims()->reports()->sales(fiscalYear: [1, 2]);
+
+    expect(sentRequest()->url())
+        ->toContain('fiscal_year%5B0%5D=1')
+        ->and(sentRequest()->url())->toContain('fiscal_year%5B1%5D=2');
+});
+
+it('says which years a report was actually read over', function (): void {
+    fakeIms('report-sales');
+
+    expect(ims()->reports()->sales()->fiscalYearIds())->toBe([]);
+});
+
+it('cuts the trade by category, which IMS now groups by', function (): void {
+    fakeIms('report-sales');
+
+    ims()->reports()->sales(groupBy: ReportGrouping::Category);
+
+    expect(sentRequest()->url())->toContain('group_by=category');
+});

@@ -94,6 +94,7 @@ final class ReportApiHelper extends ApiHelper
      * weeks or months according to how long it is — by product, or by party,
      * which is the customer.
      *
+     * @param  int|string|list<int|string>|null  $fiscalYear  A year from `fiscalYears()`, in place of `from` and `until`.
      * @param  array<string, mixed>|Query  $query
      */
     public function sales(
@@ -103,9 +104,10 @@ final class ReportApiHelper extends ApiHelper
         ?string $currency = null,
         int|string|null $productId = null,
         int|string|null $productVariantId = null,
+        int|string|array|null $fiscalYear = null,
         array|Query $query = [],
     ): ?Report {
-        $built = $this->span($query, $from, $until, $currency)
+        $built = $this->span($query, $from, $until, $currency, $fiscalYear)
             ->set('group_by', $groupBy ?? ReportGrouping::Period);
 
         if ($productId !== null) {
@@ -123,6 +125,7 @@ final class ReportApiHelper extends ApiHelper
      * Trade bought over a span. `groupBy` works as the sales report's does,
      * with party meaning the supplier.
      *
+     * @param  int|string|list<int|string>|null  $fiscalYear  A year from `fiscalYears()`, in place of `from` and `until`.
      * @param  array<string, mixed>|Query  $query
      */
     public function purchases(
@@ -132,9 +135,10 @@ final class ReportApiHelper extends ApiHelper
         ?string $currency = null,
         int|string|null $productId = null,
         int|string|null $productVariantId = null,
+        int|string|array|null $fiscalYear = null,
         array|Query $query = [],
     ): ?Report {
-        $built = $this->span($query, $from, $until, $currency)
+        $built = $this->span($query, $from, $until, $currency, $fiscalYear)
             ->set('group_by', $groupBy ?? ReportGrouping::Period);
 
         if ($productId !== null) {
@@ -154,6 +158,7 @@ final class ReportApiHelper extends ApiHelper
      * `separateDiscounts` false folds discounts into the revenue line instead
      * of showing them as their own.
      *
+     * @param  int|string|list<int|string>|null  $fiscalYear  A year from `fiscalYears()`, in place of `from` and `until`.
      * @param  array<string, mixed>|Query  $query
      */
     public function profitLoss(
@@ -161,11 +166,13 @@ final class ReportApiHelper extends ApiHelper
         DateTimeInterface|string|null $until = null,
         ?string $currency = null,
         bool $separateDiscounts = true,
+        int|string|array|null $fiscalYear = null,
         array|Query $query = [],
     ): ?Report {
         return $this->read(
             ReportType::ProfitLoss,
-            $this->span($query, $from, $until, $currency)->set('separate_discounts', $separateDiscounts),
+            $this->span($query, $from, $until, $currency, $fiscalYear)
+                ->set('separate_discounts', $separateDiscounts),
         );
     }
 
@@ -178,6 +185,7 @@ final class ReportApiHelper extends ApiHelper
      * say the figure beside them is missing a cost nobody recorded, which is
      * why it is not simply low.
      *
+     * @param  int|string|list<int|string>|null  $fiscalYear  A year from `fiscalYears()`, in place of `from` and `until`.
      * @param  array<string, mixed>|Query  $query
      */
     public function inventory(
@@ -187,9 +195,10 @@ final class ReportApiHelper extends ApiHelper
         int|string|null $productId = null,
         int|string|null $productVariantId = null,
         int|string|null $supplierId = null,
+        int|string|array|null $fiscalYear = null,
         array|Query $query = [],
     ): ?Report {
-        $built = $this->span($query, $from, $until, $currency);
+        $built = $this->span($query, $from, $until, $currency, $fiscalYear);
 
         if ($productId !== null) {
             $built = $built->set('product_id', $productId);
@@ -213,6 +222,7 @@ final class ReportApiHelper extends ApiHelper
      * how overdue it is. Remember that credit is never money the business
      * has.
      *
+     * @param  int|string|list<int|string>|null  $fiscalYear  A year from `fiscalYears()`, in place of `from` and `until`.
      * @param  array<string, mixed>|Query  $query
      */
     public function payments(
@@ -220,11 +230,13 @@ final class ReportApiHelper extends ApiHelper
         DateTimeInterface|string|null $until = null,
         PaymentReportView|string|null $view = null,
         ?string $currency = null,
+        int|string|array|null $fiscalYear = null,
         array|Query $query = [],
     ): ?Report {
         return $this->read(
             ReportType::Payments,
-            $this->span($query, $from, $until, $currency)->set('view', $view ?? PaymentReportView::Method),
+            $this->span($query, $from, $until, $currency, $fiscalYear)
+                ->set('view', $view ?? PaymentReportView::Method),
         );
     }
 
@@ -232,30 +244,34 @@ final class ReportApiHelper extends ApiHelper
      * Each customer's trade over the span beside their account as it stands
      * today: settled, on credit, due, overdue.
      *
+     * @param  int|string|list<int|string>|null  $fiscalYear  A year from `fiscalYears()`, in place of `from` and `until`.
      * @param  array<string, mixed>|Query  $query
      */
     public function customers(
         DateTimeInterface|string|null $from = null,
         DateTimeInterface|string|null $until = null,
         ?string $currency = null,
+        int|string|array|null $fiscalYear = null,
         array|Query $query = [],
     ): ?Report {
-        return $this->read(ReportType::Customers, $this->span($query, $from, $until, $currency));
+        return $this->read(ReportType::Customers, $this->span($query, $from, $until, $currency, $fiscalYear));
     }
 
     /**
      * Each supplier's trade over the span beside their account as it stands
      * today.
      *
+     * @param  int|string|list<int|string>|null  $fiscalYear  A year from `fiscalYears()`, in place of `from` and `until`.
      * @param  array<string, mixed>|Query  $query
      */
     public function suppliers(
         DateTimeInterface|string|null $from = null,
         DateTimeInterface|string|null $until = null,
         ?string $currency = null,
+        int|string|array|null $fiscalYear = null,
         array|Query $query = [],
     ): ?Report {
-        return $this->read(ReportType::Suppliers, $this->span($query, $from, $until, $currency));
+        return $this->read(ReportType::Suppliers, $this->span($query, $from, $until, $currency, $fiscalYear));
     }
 
     /**
@@ -263,6 +279,11 @@ final class ReportApiHelper extends ApiHelper
      * to IMS, which defaults the span to this month so far and the currency
      * to the business's own.
      *
+     * A named fiscal year settles the span on its own: it is the same question
+     * as `from` and `until` asked without having to know when the year starts,
+     * so IMS reads the year and ignores the dates.
+     *
+     * @param  int|string|list<int|string>|null  $fiscalYear
      * @param  array<string, mixed>|Query  $query
      */
     private function span(
@@ -270,6 +291,7 @@ final class ReportApiHelper extends ApiHelper
         DateTimeInterface|string|null $from,
         DateTimeInterface|string|null $until,
         ?string $currency,
+        int|string|array|null $fiscalYear = null,
     ): Query {
         $built = Query::make($query);
 
@@ -283,6 +305,10 @@ final class ReportApiHelper extends ApiHelper
 
         if ($currency !== null) {
             $built = $built->set('currency', $currency);
+        }
+
+        if ($fiscalYear !== null) {
+            $built = $built->fiscalYear(...is_array($fiscalYear) ? $fiscalYear : [$fiscalYear]);
         }
 
         return $built;
