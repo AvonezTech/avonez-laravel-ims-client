@@ -5,6 +5,7 @@
             "external_id": null,
             "name": "Test Supplier",
             "slug": "test-supplier-etykZ9",
+            "description": "Delivers Tuesdays. Minimum order 10 cases.",
             "tax_type": "OTHER",
             "tax_number": null,
             "primary_contact_person": "Test Supplier",

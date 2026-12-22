@@ -79,6 +79,12 @@ final readonly class Identity
     /**
      * Whether the plan includes a feature. Check before you build a flow on
      * it: branch transfers and stock takes are not on every plan.
+     *
+     * `features` is switches and nothing else. How much of a limit is left —
+     * one more product, one more storage area — and what a meter has counted
+     * belong to the subscription service that sells the plan, not to this
+     * API; a limit with no room left is told at the moment it matters, as a
+     * 422 against the field of the create that would have gone over.
      */
     public function hasFeature(string $feature): bool
     {

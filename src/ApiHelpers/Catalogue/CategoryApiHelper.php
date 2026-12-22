@@ -41,7 +41,7 @@ use Illuminate\Support\LazyCollection;
  * - `is_active` — Only active, or only withdrawn.
  * - `external_id` — The id your own system knows it by.
  *
- * Relations you may `include()`: `parentCategory`, `subCategories`.
+ * Relations you may `include()`: `parentCategory`, `subCategories`, `media`.
  */
 final class CategoryApiHelper extends ApiHelper
 {

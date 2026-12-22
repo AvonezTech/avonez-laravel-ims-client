@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use AvonezImsClient\AvonezImsClient\Data\Media\Media;
 use AvonezImsClient\AvonezImsClient\Exceptions\ImsException;
+use AvonezImsClient\AvonezImsClient\Tests\TestCase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 
 it('lists the files in the library', function (): void {
     fakeIms('media');
@@ -39,6 +41,23 @@ it('reads one file by its id', function (): void {
 
     expect(ims()->media()->find(123)?->id)->toBe(123)
         ->and(sentRequest()->url())->toBe('https://ims.example.test/api/v1/media/123');
+});
+
+it('downloads the bytes behind a file, under the key like everything else', function (): void {
+    Http::fake([
+        TestCase::URL.'/*' => Http::response('%PDF-1.7 the bytes', 200, ['Content-Type' => 'application/pdf']),
+    ]);
+
+    expect(ims()->media()->download(123))->toBe('%PDF-1.7 the bytes')
+        ->and(sentRequest()->method())->toBe('GET')
+        ->and(sentRequest()->url())->toBe('https://ims.example.test/api/v1/media/123/download')
+        ->and(sentRequest()->header('Authorization'))->toBe(['Bearer '.TestCase::TOKEN]);
+});
+
+it('answers nothing for a file whose bytes have gone, where throwing is off', function (): void {
+    fakeIms(['message' => 'The file behind media 123 is no longer on the disk.'], 404);
+
+    expect(ims()->lenient()->media()->download(123))->toBeNull();
 });
 
 it('uploads a file as multipart, under the name it arrived with', function (): void {

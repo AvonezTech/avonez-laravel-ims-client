@@ -5,6 +5,7 @@
             "external_id": null,
             "name": "Dry store",
             "code": "DRY",
+            "description": "Kept at 4 degrees. Dairy and cut fruit only.",
             "is_active": true,
             "locations": null,
             "locations_count": 12,

@@ -4,6 +4,7 @@
         "external_id": "SHOP-CAT-12",
         "name": "Beverages",
         "slug": "beverages",
+        "description": "Anything drunk cold, bottled or canned.",
         "parent_category_id": null,
         "is_active": true,
         "parent": null,

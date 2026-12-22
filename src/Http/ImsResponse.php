@@ -19,6 +19,9 @@ final class ImsResponse
     /**
      * @param  array<string, mixed>  $body
      * @param  array<string, list<string>>  $headers
+     * @param  string|null  $contents  The answer as it arrived, undecoded — which
+     *                                 is all there is of one that is not JSON,
+     *                                 such as the bytes of a file.
      */
     public function __construct(
         private readonly int $status,
@@ -26,6 +29,7 @@ final class ImsResponse
         private readonly array $headers = [],
         private readonly ?string $method = null,
         private readonly ?string $url = null,
+        private readonly ?string $contents = null,
     ) {}
 
     public static function fromHttpResponse(Response $response, string $method, string $url): self
@@ -38,6 +42,7 @@ final class ImsResponse
             headers: $response->headers(),
             method: $method,
             url: $url,
+            contents: $response->body(),
         );
     }
 
@@ -64,6 +69,18 @@ final class ImsResponse
     public function body(): array
     {
         return $this->body;
+    }
+
+    /**
+     * The answer as it arrived, undecoded.
+     *
+     * Everything IMS answers is JSON but one thing: the bytes behind a file,
+     * which `GET /media/{id}/download` answers. Those are here and nowhere
+     * else, because there is nothing to decode them into.
+     */
+    public function contents(): ?string
+    {
+        return $this->contents;
     }
 
     /**

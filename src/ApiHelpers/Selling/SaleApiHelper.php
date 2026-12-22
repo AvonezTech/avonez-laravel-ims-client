@@ -37,7 +37,12 @@ use Illuminate\Support\LazyCollection;
  *    walk-in customer.
  * 5. **The money and the stock are separate.** `payments` sent with the sale
  *    record the cash; a sale with no payment is a sale on account, which is
- *    what `settlement` on the answer is about.
+ *    what `settlement` on the answer is about. Whatever the customer did not
+ *    pay is held against the sale by IMS as one pending `credit` payment for
+ *    exactly the remainder — so a sale's `payments` carries a row nobody sent,
+ *    and that row follows every later payment down until the sale is square,
+ *    when it goes. Read what is owed off `settlement`, never off the number of
+ *    payments.
  * 6. **Nothing is deleted.** A sale that should not have happened is voided:
  *    the stock goes back, the payments reverse, and the document stays on the
  *    record marked void. A voided sale is never restored and never amended.
@@ -79,7 +84,8 @@ final class SaleApiHelper extends ApiHelper
      *
      * Filters: `customer_id`, `user_id` (who sold it), `currency`,
      * `external_id`. Narrow by date with `from()` and `until()`. Relations to
-     * `include()`: `saleItems`, `customer`, `payments`, `saleReturns`.
+     * `include()`: `saleItems`, `customer`, `payments`, `saleReturns`, `media`
+     * — anything filed against the sale.
      *
      * @param  array<string, mixed>|Query  $query
      * @return Paginated<Sale>
@@ -168,12 +174,12 @@ final class SaleApiHelper extends ApiHelper
     }
 
     /**
-     * One sale with everything on it: its lines, its customer, its payments
-     * and its returns.
+     * One sale with everything on it: its lines, its customer, its payments,
+     * its returns and whatever was filed against it.
      */
     public function findWithEverything(int|string $id): ?Sale
     {
-        return $this->find($id, Query::make()->include('saleItems', 'customer', 'payments', 'saleReturns'));
+        return $this->find($id, Query::make()->include('saleItems', 'customer', 'payments', 'saleReturns', 'media'));
     }
 
     /**
@@ -233,6 +239,11 @@ final class SaleApiHelper extends ApiHelper
      * The answer carries the sale and a list of warnings. A warning is not a
      * failure: it is how the sale tells you it went through on stock that was
      * not there, or on a recipe.
+     *
+     * Whatever was handed over with it — the receipt, the transfer slip, the
+     * delivery note — is attached by sending `media`, as
+     * `Media::attachment()` shapes it, with the file uploaded first through
+     * `Ims::media()->upload()`.
      *
      * @param  array<string, mixed>  $payload
      */
@@ -342,6 +353,11 @@ final class SaleApiHelper extends ApiHelper
      *
      * Money counts as taken only when its status is `completed`, and `credit`
      * never counts as money the business has however it is marked.
+     *
+     * Whatever was handed over with it — the receipt, the transfer slip, the
+     * delivery note — is attached by sending `media`, as
+     * `Media::attachment()` shapes it, with the file uploaded first through
+     * `Ims::media()->upload()`.
      *
      * @param  array<string, mixed>  $payload
      */

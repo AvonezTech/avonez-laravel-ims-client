@@ -21,6 +21,7 @@ it('lists categories with the page IMS answered with', function (): void {
         ->and($page->first())->toBeInstanceOf(Category::class)
         ->and($page->first()->name)->toBe('Drink')
         ->and($page->first()->slug)->toBe('drink-H5IQwk')
+        ->and($page->first()->description)->toBe('Anything drunk cold, bottled or canned.')
         ->and($page->first()->parentCategoryId)->toBeNull()
         ->and($page->first()->isActive)->toBeTrue()
         ->and($page->first()->isTrashed())->toBeFalse()
@@ -126,6 +127,7 @@ it('lists brands', function (): void {
     expect($brand)->toBeInstanceOf(Brand::class)
         ->and($brand->name)->toBe('Himalayan Spring')
         ->and($brand->externalId)->toBe('SHOP-BRAND-7')
+        ->and($brand->description)->toBe('Bottled at source in Dhading.')
         ->and($brand->productsCount)->toBe(6)
         ->and($brand->isActive)->toBeTrue();
 });
@@ -240,6 +242,7 @@ it('lists what a made product is made of', function (): void {
         ->and($lines->first()->quantity)->toBe('250.00')
         ->and($lines->first()->measurementUnit)->toBe('volume-ml')
         ->and($lines->first()->note)->toBe('One glass of water per jug.')
+        ->and($lines->first()->isActive)->toBeTrue()
         ->and(sentRequest()->url())->toContain('filter%5Bproduct_id%5D=21');
 });
 

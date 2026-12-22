@@ -27,6 +27,8 @@ final readonly class InventoryLocation
         public readonly ?string $externalId,
         public readonly string $name,
         public readonly ?string $code,
+        /** Notes about the shelf: what it holds, how to reach it. */
+        public readonly ?string $description,
         public readonly ?int $storageAreaId,
         public readonly bool $isActive,
         public readonly ?StorageArea $storageArea,
@@ -48,6 +50,7 @@ final readonly class InventoryLocation
             externalId: Cast::string($data, 'external_id'),
             name: Cast::requiredString($data, 'name'),
             code: Cast::string($data, 'code'),
+            description: Cast::string($data, 'description'),
             storageAreaId: Cast::int($data, 'storage_area_id'),
             isActive: Cast::bool($data, 'is_active'),
             storageArea: Cast::object($data, 'storage_area', StorageArea::from(...)),

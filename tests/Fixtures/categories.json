@@ -5,6 +5,7 @@
             "external_id": null,
             "name": "Drink",
             "slug": "drink-H5IQwk",
+            "description": "Anything drunk cold, bottled or canned.",
             "parent_category_id": null,
             "is_active": true,
             "organization_id": 1,

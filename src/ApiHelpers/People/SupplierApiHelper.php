@@ -128,6 +128,11 @@ final class SupplierApiHelper extends ApiHelper
      * rather than 201 — so a sync can be run twice without making
      * duplicates.
      *
+     * `tax_type` and `primary_contact_person` are filled in the way the
+     * business's own form fills them when they are left out: `OTHER` — not
+     * registered — and the name itself. Send `tax_type` only as one of
+     * `TaxType`'s values; a null is refused.
+     *
      * @param  array<string, mixed>  $payload
      */
     public function create(array $payload): ?Supplier

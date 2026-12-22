@@ -27,6 +27,8 @@ final readonly class SettingGroup
     public function __construct(
         public readonly string $group,
         public readonly ?string $label,
+        /** What this group of settings is about. */
+        public readonly ?string $description,
         public readonly ?string $scope,
         /** `admin`, `organization` or `dev`. */
         public readonly ?string $managedIn,
@@ -42,6 +44,7 @@ final readonly class SettingGroup
         return new self(
             group: Cast::requiredString($data, 'group'),
             label: Cast::string($data, 'label'),
+            description: Cast::string($data, 'description'),
             scope: Cast::string($data, 'scope'),
             managedIn: Cast::string($data, 'managed_in'),
             settings: Cast::objects($data, 'settings', Setting::from(...)),

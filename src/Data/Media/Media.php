@@ -16,9 +16,11 @@ use Carbon\CarbonImmutable;
  * replacing the file replaces it everywhere, and why there is no way to
  * replace it "just here".
  *
- * `url` is a route that checks the reader's permissions rather than a public
- * link: the file itself sits on a private disk, so a browser that is not
- * signed into IMS cannot read it from that address.
+ * `url` is `GET /media/{id}/download` on this same API, and not a public link:
+ * the file sits on a private disk, so the address answers the bytes only to a
+ * caller holding the business's key. A browser sent to it unauthenticated
+ * reads nothing. Use `Ims::media()->download($file->id)` to fetch the bytes
+ * and serve them yourself.
  *
  * `sortOrder` is only filled where the file was read through the record it is
  * attached to, and decides which of several is shown where only one can be.

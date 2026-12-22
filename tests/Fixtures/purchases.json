@@ -51,6 +51,7 @@
                 "external_id": null,
                 "name": "Test Supplier",
                 "slug": "test-supplier-etykZ9",
+                "description": "Delivers Tuesdays. Minimum order 10 cases.",
                 "tax_type": "OTHER",
                 "tax_number": null,
                 "primary_contact_person": "Test Supplier",
@@ -159,6 +160,28 @@
                     "branch_id": null,
                     "created_at": "2026-12-08T09:07:16+00:00",
                     "updated_at": "2026-12-08T09:07:16+00:00"
+                }
+            ],
+            "media": [
+                {
+                    "id": 41,
+                    "name": "receipt-412",
+                    "file_name": "receipt-412.pdf",
+                    "mime_type": "application/pdf",
+                    "size": 18432,
+                    "width": null,
+                    "height": null,
+                    "disk": "private",
+                    "url": "https://ims.example.com/api/v1/media/41/download",
+                    "is_image": false,
+                    "readable_size": "18 KB",
+                    "organization_id": 1,
+                    "branch_id": null,
+                    "created_at": "2026-12-08T09:07:16+00:00",
+                    "updated_at": "2026-12-08T09:07:16+00:00",
+                    "pivot": {
+                        "sort_order": 0
+                    }
                 }
             ],
             "created_at": "2026-12-08T09:04:58+00:00",

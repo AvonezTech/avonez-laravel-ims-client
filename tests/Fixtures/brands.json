@@ -5,6 +5,7 @@
             "external_id": "SHOP-BRAND-7",
             "name": "Himalayan Spring",
             "slug": "himalayan-spring",
+            "description": "Bottled at source in Dhading.",
             "is_active": true,
             "products_count": 6,
             "organization_id": 1,

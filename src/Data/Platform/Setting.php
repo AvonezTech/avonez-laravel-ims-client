@@ -24,6 +24,8 @@ final readonly class Setting
     public function __construct(
         public readonly string $key,
         public readonly ?string $label,
+        /** What the setting decides, as IMS's own screens explain it. */
+        public readonly ?string $description,
         public readonly ?string $type,
         public readonly ?string $scope,
         public readonly array $options,
@@ -38,6 +40,7 @@ final readonly class Setting
         return new self(
             key: Cast::requiredString($data, 'key'),
             label: Cast::string($data, 'label'),
+            description: Cast::string($data, 'description'),
             type: Cast::string($data, 'type'),
             scope: Cast::string($data, 'scope'),
             options: Cast::array($data, 'options'),

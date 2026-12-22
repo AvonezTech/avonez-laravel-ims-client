@@ -14,6 +14,10 @@ use Carbon\CarbonImmutable;
  * A recipe is what lets a sale go through on stock that is not there: what the
  * batches cannot cover is made from the recipe where there is one. Changing a
  * recipe changes what is made from now on; nothing already made is re-costed.
+ *
+ * A line that is not active is paused: it stays on the recipe and is skipped
+ * when the product is made, which is how a component is taken out of use
+ * without losing what it was.
  */
 final readonly class RecipeLine
 {
@@ -32,6 +36,8 @@ final readonly class RecipeLine
         public readonly ?string $measurementUnit,
         public readonly ?string $measurementUnitSymbol,
         public readonly ?string $note,
+        /** A paused line stays on the recipe and is skipped when the product is made. */
+        public readonly bool $isActive,
         public readonly ?Product $componentProduct,
         public readonly ?ProductVariant $componentProductVariant,
         public readonly ?int $organizationId,
@@ -56,6 +62,7 @@ final readonly class RecipeLine
             measurementUnit: Cast::string($data, 'measurement_unit'),
             measurementUnitSymbol: Cast::string($data, 'measurement_unit_symbol'),
             note: Cast::string($data, 'note'),
+            isActive: Cast::bool($data, 'is_active'),
             componentProduct: Cast::object($data, 'component_product', Product::from(...)),
             componentProductVariant: Cast::object($data, 'component_product_variant', ProductVariant::from(...)),
             organizationId: Cast::int($data, 'organization_id'),

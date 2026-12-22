@@ -32,7 +32,11 @@ use Illuminate\Support\Collection;
  *    that branch's; without one they are the whole business's. There is no
  *    third option — a report is not a comparison between branches.
  * 3. **`from` and `until` are whole days**, and default to this month so
- *    far.
+ *    far. A day here is a UTC day, whatever branch is in scope and whatever
+ *    clock that branch keeps, so the same span asked for twice reads the same
+ *    both times. The business's own screens cut their days on the branch's
+ *    clock instead, which is why a figure read there can differ by the trade
+ *    of a few hours at either end.
  *
  * Figures come back as strings with two decimals and counts as integers. A
  * figure that cannot honestly be stated — stock nobody costed, a margin on

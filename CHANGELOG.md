@@ -4,6 +4,19 @@
 
 ### Added
 
+- `Ims::media()->download()` for the bytes behind a file, which IMS now answers
+  at `GET /media/{id}/download`. A record's `url` points there rather than at
+  the panel's own route, and it takes the key like every other call — so a page
+  showing a picture serves it from a route of its own.
+- `description` on a brand, a category, a customer, a supplier, a storage area
+  and a shelf, which IMS now states and takes, and on a setting and its group,
+  which it had been stating all along.
+- `isActive` on a recipe line, and `filter[is_active]` to read only the lines
+  in use or only the paused ones. A paused line stays on the recipe and is
+  skipped when the product is made.
+- `media` on a sale and on a purchase: the receipt, the delivery note or the
+  invoice is attached to the document itself the way it is to a product, and
+  reads back with `include('media')`. `findWithEverything()` asks for it.
 - `Ims::media()` for the business's media library: `upload()` (an `UploadedFile`,
   a path or any `SplFileInfo`), `uploadContents()`, `replace()`, `rename()`,
   `list()`, `images()`, `find()` and `delete()`, with a `Media` data object.
@@ -29,6 +42,15 @@
 
 ### Changed
 
+- A sale or a purchase that has not been paid for in full now carries the
+  remainder as one pending `credit` payment, which IMS holds against the
+  document itself and keeps equal to what is left. Nothing in this client
+  records it and nothing has to: `settlement` is where what is owed is read,
+  and a document's `payments` may hold a row the client never sent.
+- `hasFeature()` reports switches and nothing else, which is what `GET /me` now
+  answers with. A limit with no room left — one more product, one more storage
+  area — is still told as a 422 against the field of the create that would have
+  gone over; how much of a limit is left belongs to the subscription service.
 - The reference endpoints cached for an hour now include `fiscal-years`.
 - The connection sends a multipart body where IMS takes a file, and spoofs the
   method IMS routes it under, because PHP reads an uploaded file out of a POST

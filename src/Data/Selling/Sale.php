@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AvonezImsClient\AvonezImsClient\Data\Selling;
 
+use AvonezImsClient\AvonezImsClient\Data\Media\Media;
 use AvonezImsClient\AvonezImsClient\Data\Money\Payment;
 use AvonezImsClient\AvonezImsClient\Data\People\Customer;
 use AvonezImsClient\AvonezImsClient\Data\Shared\Billing;
@@ -33,6 +34,7 @@ final readonly class Sale
      * @param  list<SaleItem>  $items
      * @param  list<SaleReturn>  $returns
      * @param  list<Payment>  $payments
+     * @param  list<Media>  $media
      * @param  array<string, mixed>  $raw
      */
     public function __construct(
@@ -54,6 +56,8 @@ final readonly class Sale
         public readonly array $items,
         public readonly array $returns,
         public readonly array $payments,
+        /** Whatever was filed against the sale. Only filled where you asked with include('media'). */
+        public readonly array $media,
         public readonly ?int $organizationId,
         public readonly ?int $branchId,
         public readonly ?CarbonImmutable $createdAt,
@@ -84,6 +88,7 @@ final readonly class Sale
             items: Cast::objects($data, 'items', SaleItem::from(...)),
             returns: Cast::objects($data, 'returns', SaleReturn::from(...)),
             payments: Cast::objects($data, 'payments', Payment::from(...)),
+            media: Cast::objects($data, 'media', Media::from(...)),
             organizationId: Cast::int($data, 'organization_id'),
             branchId: Cast::int($data, 'branch_id'),
             createdAt: Cast::date($data, 'created_at'),

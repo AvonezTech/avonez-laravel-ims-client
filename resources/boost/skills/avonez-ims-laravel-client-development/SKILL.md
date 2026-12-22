@@ -77,6 +77,11 @@ One helper per entity, each reached by a method on the client:
 Most helpers carry `list()`, `all()`, `lazy()`, `each()`, `since()`, `search()`,
 `find()`, `findByExternalId()`, `create()`, `update()`, `delete()` and `restore()`.
 
+What a sale or a purchase has not been paid for stands against it as one
+pending `credit` payment that IMS holds there and keeps equal to the remainder.
+Read what is owed off `$sale->settlement`, never off `$sale->payments`, which
+can hold a row the app never sent and which goes when the document is square.
+
 Shape a call with a method that answers a new client, so nothing leaks into the next call:
 
 ```php
@@ -169,13 +174,18 @@ Ims::products()->update(11, ['media' => [Media::attachment($photo->id, sortOrder
 ```
 
 - `media` works the same on products, variants, brands, categories, product
-  types, sub-items, bundles and payments, and reads back with `include('media')`
+  types, sub-items, bundles, payments, sales and purchases, and reads back with
+  `include('media')` — so the receipt taken at the counter and the delivery note
+  that came with a purchase are filed against the document itself
 - sending the list replaces it; an empty list takes every file off
 - `Ims::media()->replace($id, $file)` replaces the file **everywhere** it is
   shown; `rename()` touches only the record; deleting is final, with no restore
 - `upload()` takes an `UploadedFile`, a path or any `SplFileInfo`;
   `uploadContents($bytes, 'label.pdf')` sends bytes the app rendered itself
 - IMS accepts jpeg, png, webp, gif, svg and pdf, up to 12 MB
+- a file's `url` is `GET /media/{id}/download` on the API and takes the key, so
+  a page cannot link to it: read the bytes with `Ims::media()->download($id)`
+  and serve them from a route of the app's own
 
 Add-ons are the optional extras sold with something, written once and offered
 on many products:

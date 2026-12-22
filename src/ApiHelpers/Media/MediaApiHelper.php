@@ -45,6 +45,11 @@ use SplFileInfo;
  *    disk and every record showing it stops showing it, because a row whose
  *    file has gone points at nothing.
  *
+ * A record's `url` is `GET /media/{id}/download` on this same API rather than
+ * a public link, so it answers only to a caller holding the key. `download()`
+ * fetches those bytes; an application showing a picture in a page has to serve
+ * them from its own route rather than point a browser at IMS.
+ *
  * IMS accepts jpeg, png, webp, gif, svg and pdf, up to 12 MB, and reads the
  * mime type, the size and a picture's dimensions off the file itself.
  *
@@ -132,6 +137,32 @@ final class MediaApiHelper extends ApiHelper
     public function find(int|string $id, array|Query $query = []): ?Media
     {
         return $this->one(self::PATH.'/'.$this->key($id), $query, Media::from(...));
+    }
+
+    /**
+     * The bytes behind a file.
+     *
+     * The answer is the file itself, served under its own content type, and
+     * not a record about it. Nothing about a file is public, so this carries
+     * the key like every other call — which is why an application showing one
+     * in a page serves it from a route of its own:
+     *
+     * ```php
+     * Route::get('/photo/{id}', function (int $id) {
+     *     $file = Ims::media()->find($id);
+     *
+     *     return response(Ims::media()->download($id), 200, [
+     *         'Content-Type' => $file->mimeType,
+     *     ]);
+     * });
+     * ```
+     *
+     * Answers null where throwing is off and IMS refused — a file this
+     * business does not have, or one whose bytes have gone from the disk.
+     */
+    public function download(int|string $id): ?string
+    {
+        return $this->bytes(self::PATH.'/'.$this->key($id).'/download');
     }
 
     /**

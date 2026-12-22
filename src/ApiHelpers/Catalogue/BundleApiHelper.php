@@ -26,7 +26,8 @@ use Illuminate\Support\LazyCollection;
  *
  * - `is_active` — Only active.
  *
- * Relations you may `include()`: `items.product`, `items.productVariant`.
+ * Relations you may `include()`: `items.product`, `items.productVariant`,
+ * `media`.
  */
 final class BundleApiHelper extends ApiHelper
 {

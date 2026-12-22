@@ -31,6 +31,8 @@ final readonly class Supplier
         public readonly ?string $externalId,
         public readonly string $name,
         public readonly ?string $slug,
+        /** Notes the stockroom should know: lead times, minimum orders. */
+        public readonly ?string $description,
         public readonly ?TaxType $taxType,
         public readonly ?string $taxNumber,
         public readonly ?string $primaryContactPerson,
@@ -58,6 +60,7 @@ final readonly class Supplier
             externalId: Cast::string($data, 'external_id'),
             name: Cast::requiredString($data, 'name'),
             slug: Cast::string($data, 'slug'),
+            description: Cast::string($data, 'description'),
             taxType: Cast::enum($data, 'tax_type', TaxType::class),
             taxNumber: Cast::string($data, 'tax_number'),
             primaryContactPerson: Cast::string($data, 'primary_contact_person'),

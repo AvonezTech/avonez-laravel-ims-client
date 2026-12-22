@@ -441,6 +441,21 @@ abstract class ApiHelper
     }
 
     /**
+     * Read the bytes an endpoint answers with rather than a record about them.
+     *
+     * Only the media download answers this way. The call carries the same key
+     * as every other, because nothing about a file is public.
+     *
+     * @param  array<string, mixed>|Query  $query
+     */
+    protected function bytes(string $path, array|Query $query = []): ?string
+    {
+        $response = $this->send(fn (ImsConnection $connection): ImsResponse => $connection->get($path, $query));
+
+        return $response?->contents();
+    }
+
+    /**
      * Delete something, and read back what IMS did and whether it can be
      * undone.
      *

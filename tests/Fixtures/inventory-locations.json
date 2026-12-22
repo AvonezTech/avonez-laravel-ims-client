@@ -5,6 +5,7 @@
             "external_id": null,
             "name": "Shelf A1",
             "code": "A1",
+            "description": "Top shelf, reachable only with the step.",
             "storage_area_id": 1,
             "is_active": true,
             "storage_area": null,

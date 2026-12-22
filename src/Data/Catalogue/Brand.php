@@ -25,6 +25,8 @@ final readonly class Brand
         public readonly ?string $externalId,
         public readonly string $name,
         public readonly ?string $slug,
+        /** Notes kept against the brand: the agent, lead times, anything worth knowing. */
+        public readonly ?string $description,
         public readonly bool $isActive,
         public readonly ?int $productsCount,
         /** Only filled where you asked with include('media'). */
@@ -47,6 +49,7 @@ final readonly class Brand
             externalId: Cast::string($data, 'external_id'),
             name: Cast::requiredString($data, 'name'),
             slug: Cast::string($data, 'slug'),
+            description: Cast::string($data, 'description'),
             isActive: Cast::bool($data, 'is_active'),
             productsCount: Cast::int($data, 'products_count'),
             media: Cast::objects($data, 'media', Media::from(...)),

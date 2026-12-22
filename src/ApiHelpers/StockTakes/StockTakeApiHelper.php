@@ -221,6 +221,11 @@ final class StockTakeApiHelper extends ApiHelper
      * A batch already on the take is not listed twice, so this can be called
      * again after more stock has arrived.
      *
+     * Narrowing by storage area is refused with a 422 against
+     * `storage_area_ids` on a plan that does not carry shelves, the way the
+     * screens offer no area picker there. Leave the areas off and the whole
+     * branch is counted.
+     *
      * @param  list<int|string>  $categoryIds
      * @param  list<int|string>  $storageAreaIds
      */

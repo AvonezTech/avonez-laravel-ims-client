@@ -78,7 +78,8 @@ final class PaymentApiHelper extends ApiHelper
      * Other filters: `customer_id`, `supplier_id`, `direction`, `method`,
      * `status`, `payable_type` with `payable_id`. Narrow by date with
      * `from()` and `until()`. Relations to `include()`: `customer`,
-     * `supplier`, `payable`, `paymentLogs`.
+     * `supplier`, `payable`, `paymentLogs`, `media` — the receipt or the slip
+     * filed against it.
      *
      * @param  array<string, mixed>|Query  $query
      * @return Paginated<Payment>
@@ -267,6 +268,10 @@ final class PaymentApiHelper extends ApiHelper
      * collected, and `due_at` is kept only for credit — on anything else a
      * due date would never be read, so IMS drops it rather than storing it to
      * confuse somebody later.
+     *
+     * The receipt, the transfer slip or the cheque is attached by sending
+     * `media`, as `Media::attachment()` shapes it, with the file uploaded
+     * first through `Ims::media()->upload()`.
      *
      * @param  array<string, mixed>  $payload
      */

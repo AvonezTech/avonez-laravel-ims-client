@@ -35,7 +35,7 @@
                 "state": "unpaid",
                 "payable_amount": "600.00",
                 "settled_amount": "0.00",
-                "credit_amount": "0.00",
+                "credit_amount": "600.00",
                 "overdue_amount": "0.00",
                 "amount_due": "600.00",
                 "overpaid_amount": "0.00"
@@ -51,6 +51,7 @@
                 "external_id": null,
                 "name": "Test User",
                 "slug": "test-user-TLWXXS",
+                "description": "Pays on the 1st. Deliver to the back gate.",
                 "tax_type": "OTHER",
                 "tax_number": null,
                 "primary_contact_person": "Test User",
@@ -101,7 +102,57 @@
                 }
             ],
             "returns": [],
-            "payments": [],
+            "payments": [
+                {
+                    "id": 3,
+                    "external_id": null,
+                    "reference": "PAY-00003",
+                    "payable_type": "sale",
+                    "payable_id": 2,
+                    "customer_id": 2,
+                    "supplier_id": null,
+                    "direction": "received",
+                    "method": "credit",
+                    "status": "pending",
+                    "currency": "USD",
+                    "amount": "600.00",
+                    "reference_number": null,
+                    "description": "Payment for sale SALE-00002 — Test User",
+                    "paid_at": "2026-12-09T00:00:00+00:00",
+                    "due_at": null,
+                    "is_settlement": false,
+                    "is_outstanding_credit": true,
+                    "is_overdue": false,
+                    "days_overdue": 0,
+                    "user_id": 1,
+                    "organization_id": 1,
+                    "branch_id": null,
+                    "created_at": "2026-12-09T09:07:16+00:00",
+                    "updated_at": "2026-12-09T09:07:16+00:00"
+                }
+            ],
+            "media": [
+                {
+                    "id": 41,
+                    "name": "receipt-412",
+                    "file_name": "receipt-412.pdf",
+                    "mime_type": "application/pdf",
+                    "size": 18432,
+                    "width": null,
+                    "height": null,
+                    "disk": "private",
+                    "url": "https://ims.example.com/api/v1/media/41/download",
+                    "is_image": false,
+                    "readable_size": "18 KB",
+                    "organization_id": 1,
+                    "branch_id": null,
+                    "created_at": "2026-12-08T09:07:16+00:00",
+                    "updated_at": "2026-12-08T09:07:16+00:00",
+                    "pivot": {
+                        "sort_order": 0
+                    }
+                }
+            ],
             "created_at": "2026-12-09T09:57:44+00:00",
             "updated_at": "2026-12-09T09:57:44+00:00",
             "deleted_at": null

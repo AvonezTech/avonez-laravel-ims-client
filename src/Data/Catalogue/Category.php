@@ -32,6 +32,8 @@ final readonly class Category
         public readonly ?string $externalId,
         public readonly string $name,
         public readonly ?string $slug,
+        /** What belongs in here, where the name does not say it. */
+        public readonly ?string $description,
         public readonly ?int $parentCategoryId,
         public readonly bool $isActive,
         public readonly ?Category $parent,
@@ -57,6 +59,7 @@ final readonly class Category
             externalId: Cast::string($data, 'external_id'),
             name: Cast::requiredString($data, 'name'),
             slug: Cast::string($data, 'slug'),
+            description: Cast::string($data, 'description'),
             parentCategoryId: Cast::int($data, 'parent_category_id'),
             isActive: Cast::bool($data, 'is_active'),
             parent: Cast::object($data, 'parent', Category::from(...)),

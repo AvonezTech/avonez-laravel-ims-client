@@ -256,9 +256,19 @@ Ims::products()->update(11, ['media' => [
 ```
 
 `media` takes the same shape on a product, a variant, a brand, a category, a
-product type, a sub-item, a bundle and a payment, and reads back on each with
-`include('media')`. Sending the list replaces what is attached: an empty list
-takes every file off, and leaving the key out keeps what is there.
+product type, a sub-item, a bundle, a payment, a sale and a purchase, and reads
+back on each with `include('media')`. Sending the list replaces what is
+attached: an empty list takes every file off, and leaving the key out keeps
+what is there. So the receipt handed over at the counter and the delivery note
+that came with a purchase are filed against the document itself:
+
+```php
+Ims::forBranch(2)->sales()->create([
+    'customer_id' => 18,
+    'items' => [...],
+    'media' => [Media::attachment($receipt->id)],
+]);
+```
 
 Replacing the file behind a record replaces it **everywhere** it is shown —
 that is the point of a shared library, and why there is no way to replace one
@@ -269,6 +279,22 @@ file has gone points at nothing.
 Ims::media()->replace($photo->id, $request->file('photo'));  // everywhere
 Ims::media()->rename($photo->id, 'bottle-front');            // the record only
 Ims::media()->images();                                      // only the pictures
+Ims::media()->download($photo->id);                          // the bytes
+```
+
+A file's `url` is `GET /media/{id}/download` on the API itself rather than a
+public link, and it answers only to a caller holding the key — so a browser
+sent straight to it reads nothing. Fetch the bytes with `download()` and serve
+them from a route of your own:
+
+```php
+Route::get('/photo/{id}', function (int $id) {
+    $file = Ims::media()->find($id);
+
+    return response(Ims::media()->download($id), 200, [
+        'Content-Type' => $file->mimeType,
+    ]);
+});
 ```
 
 Add-ons are the optional extras a customer may have with something — a sauce
@@ -365,8 +391,9 @@ it is worth retrying.
   (`ImsAuthorizationException`) on the endpoints that are only about it —
   storage areas, transfers, stock takes, recipes, reports — and a `422`
   against the field where it is one part of a larger request: a `barcode` on a
-  product, `reorder_level` on a variant, `taxes` on a batch, a shelf on a
-  purchase line. A request that does not mention the field is unaffected,
+  product, `reorder_level` on a product or a variant, `taxes` on a batch, a
+  shelf on a batch or a purchase line, `storage_area_ids` when listing a stock
+  take's batches. A request that does not mention the field is unaffected,
   which is what keeps a working integration working when a business drops a
   feature it was not using.
 - **A limit with no room left** — one more product, one more storage area —
@@ -430,6 +457,11 @@ expect(Ims::categories()->list()->first()->name)->toBe('Drink');
   cover is made from the product's recipe, or admitted as unaccounted stock,
   and IMS says so in `warnings`. Surface them.
 - **Deleting a sale or a purchase voids it**, and requires a reason.
+- **What a sale or a purchase still owes stands against it as credit.** IMS
+  holds the unpaid remainder as one pending `credit` payment and keeps it equal
+  to what is left, so a document's `payments` can hold a row this client never
+  recorded, and that row goes when the document is square. Read what is owed
+  off `settlement`, never off the payments.
 - **A fiscal year reads a report without knowing its dates.** Pass
   `fiscalYear:` to any report and it settles the span on its own; `from` and
   `until` are then ignored, and `$report->fiscalYearIds()` says which years
@@ -439,7 +471,8 @@ expect(Ims::categories()->list()->first()->name)->toBe('Drink');
   sale; `withIdempotencyKey()` makes the repeat safe, and IMS then answers the
   first result rather than recording a second sale.
 - **Replacing a file replaces it everywhere** it is shown, and deleting one is
-  final.
+  final. A file's `url` takes the key, like every other call, so the bytes are
+  fetched with `download()` rather than linked to from a page.
 - **An endpoint this package has not wrapped yet** is still reachable:
   `Ims::connection()->get('some/new/endpoint')->data()`.
 

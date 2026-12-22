@@ -54,7 +54,8 @@ use Illuminate\Support\LazyCollection;
  * - `barcode` — Exact match — this is how a scanner finds a product.
  * - `external_id` — The id your own system knows it by.
  *
- * Relations you may `include()`: `category`, `brand`, `productType`, `productVariants`, `subItems`, `allRecipes`.
+ * Relations you may `include()`: `category`, `brand`, `productType`,
+ * `productVariants`, `subItems`, `allRecipes`, `addOns`, `media`.
  */
 final class ProductApiHelper extends ApiHelper
 {

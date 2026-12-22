@@ -32,7 +32,8 @@ use Illuminate\Support\LazyCollection;
  * - `is_active` — Only active, or only withdrawn.
  * - `external_id` — The id your own system knows it by.
  *
- * Relations you may `include()`: `product`.
+ * Relations you may `include()`: `product`, `media` — a variant with no files
+ * of its own is shown the product's.
  */
 final class ProductVariantApiHelper extends ApiHelper
 {

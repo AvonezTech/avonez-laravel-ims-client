@@ -27,6 +27,8 @@ final readonly class StorageArea
         public readonly ?string $externalId,
         public readonly string $name,
         public readonly ?string $code,
+        /** Notes about the area: what it is kept at, what belongs in it. */
+        public readonly ?string $description,
         public readonly bool $isActive,
         /** The shelves in it. Only filled where you asked with include(locations). */
         public readonly array $locations,
@@ -49,6 +51,7 @@ final readonly class StorageArea
             externalId: Cast::string($data, 'external_id'),
             name: Cast::requiredString($data, 'name'),
             code: Cast::string($data, 'code'),
+            description: Cast::string($data, 'description'),
             isActive: Cast::bool($data, 'is_active'),
             locations: Cast::objects($data, 'locations', InventoryLocation::from(...)),
             locationsCount: Cast::int($data, 'locations_count'),

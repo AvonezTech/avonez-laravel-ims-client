@@ -27,6 +27,11 @@ use Illuminate\Support\LazyCollection;
  * - `product_id` — What this product is made of.
  * - `product_variant_id` — A variant's own recipe.
  * - `component_product_id` — Everything this product is a component of.
+ * - `is_active` — Only the lines in use, or only the paused ones.
+ *
+ * A line is paused by sending `is_active: false`: it stays on the recipe and
+ * is skipped when the product is made, which is how a component is taken out
+ * of use without losing what it was.
  *
  * Relations you may `include()`: `componentProduct`, `componentProductVariant`.
  */

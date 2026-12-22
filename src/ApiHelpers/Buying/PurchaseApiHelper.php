@@ -32,6 +32,12 @@ use Illuminate\Support\LazyCollection;
  * optional — a batch with no shelf is unallocated, which is honest, and it
  * can be relocated later.
  *
+ * Whatever the business has not paid the supplier is held against the purchase
+ * by IMS as one pending `credit` payment for exactly the remainder — so a
+ * purchase's `payments` carries a row nobody sent, and that row follows every
+ * later payment down until the purchase is square, when it goes. Read what is
+ * owed off `settlement`, never off the number of payments.
+ *
  * Like a sale, a purchase is voided rather than deleted, and voiding empties
  * the batches it opened.
  *
@@ -71,7 +77,8 @@ final class PurchaseApiHelper extends ApiHelper
      *
      * Filters: `supplier_id`, `currency`, `external_id`. Narrow by date with
      * `from()` and `until()`. Relations to `include()`: `purchaseItems`,
-     * `supplier`, `payments`, `purchaseReturns`.
+     * `supplier`, `payments`, `purchaseReturns`, `media` — the delivery note or
+     * the invoice filed against it.
      *
      * @param  array<string, mixed>|Query  $query
      * @return Paginated<Purchase>
@@ -167,7 +174,7 @@ final class PurchaseApiHelper extends ApiHelper
     {
         return $this->find(
             $id,
-            Query::make()->include('purchaseItems', 'supplier', 'payments', 'purchaseReturns'),
+            Query::make()->include('purchaseItems', 'supplier', 'payments', 'purchaseReturns', 'media'),
         );
     }
 
@@ -231,6 +238,10 @@ final class PurchaseApiHelper extends ApiHelper
      * afterwards is read against, and a batch admitted without one is unknown
      * rather than free. `expires_at` goes onto the batch, which is what makes
      * first-expired-first-out work when the stock is sold.
+     *
+     * Whatever came with it — the invoice, the delivery note, the receipt — is
+     * attached by sending `media`, as `Media::attachment()` shapes it, with
+     * the file uploaded first through `Ims::media()->upload()`.
      *
      * @param  array<string, mixed>  $payload
      */
@@ -334,6 +345,10 @@ final class PurchaseApiHelper extends ApiHelper
      * purchase, so a payment only says how much and by what means. `credit`
      * is money not yet paid, and what is outstanding on it is what falls due
      * on the supplier's account.
+     *
+     * Whatever came with it — the invoice, the delivery note, the receipt — is
+     * attached by sending `media`, as `Media::attachment()` shapes it, with
+     * the file uploaded first through `Ims::media()->upload()`.
      *
      * @param  array<string, mixed>  $payload
      */

@@ -138,6 +138,8 @@ it('reads the settings, grouped as IMS groups them', function (): void {
 
     expect($groups->first()->group)->toBe('currency')
         ->and($groups->first()->label)->toBe('Currency')
+        ->and($groups->first()->description)
+        ->toBe('Which currencies may be used, and which one the counter opens on.')
         ->and($groups->first()->settings)->not->toBeEmpty();
 });
 
@@ -188,6 +190,8 @@ it('reads one setting by key, through whichever group holds it', function (): vo
 
     expect($setting)->toBeInstanceOf(Setting::class)
         ->and($setting->label)->toBe('Currencies in use')
+        ->and($setting->description)
+        ->toBe('Only these are offered when a price, a sale or a purchase is recorded.')
         ->and($setting->type)->toBe('array')
         ->and($setting->value())->toBe(['USD'])
         ->and(ims()->settings()->get('no-such-setting'))->toBeNull();

@@ -27,6 +27,11 @@ use Carbon\CarbonImmutable;
  *
  * IMS states both conclusions here, worked out rather than stored:
  * `isSettlement`, `isOutstandingCredit`, `isOverdue` and `daysOverdue`.
+ *
+ * Not every payment was sent by somebody: what a sale or a purchase still owes
+ * stands against it as one pending `credit` payment that IMS holds there and
+ * keeps equal to the remainder, so a document's payments can hold a row this
+ * client never recorded, and that row goes when the document is square.
  */
 final readonly class Payment
 {

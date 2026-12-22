@@ -10,6 +10,7 @@
             "measurement_unit": "volume-ml",
             "measurement_unit_symbol": "ml",
             "note": "One glass of water per jug.",
+            "is_active": true,
             "component_product": null,
             "component_product_variant": null,
             "organization_id": 1,

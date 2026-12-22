@@ -19,6 +19,7 @@ it('lists customers', function (): void {
         ->and($page->first()->name)->toBe('RAm')
         ->and($page->first()->primaryContactEmail)->toBe('ram@test.com')
         ->and($page->first()->primaryContactNumber)->toBeNull()
+        ->and($page->first()->description)->toBe('Pays on the 1st. Deliver to the back gate.')
         ->and($page->first()->taxType)->toBe(TaxType::Other)
         ->and($page->first()->secondaryContacts)->toBe([])
         ->and($page->first()->isActive)->toBeTrue()
@@ -90,6 +91,7 @@ it('lists suppliers, which carry no account unless asked for', function (): void
     expect($supplier)->toBeInstanceOf(Supplier::class)
         ->and($supplier->name)->toBe('Test Supplier')
         ->and($supplier->slug)->toBe('test-supplier-etykZ9')
+        ->and($supplier->description)->toBe('Delivers Tuesdays. Minimum order 10 cases.')
         ->and($supplier->account)->toBeNull()
         ->and(sentRequest()->url())->toBe('https://ims.example.test/api/v1/suppliers?per_page=100');
 });

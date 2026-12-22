@@ -23,6 +23,8 @@ use Illuminate\Support\LazyCollection;
  *
  * - `is_active` — Only active, or only withdrawn.
  * - `external_id` — The id your own system knows it by.
+ *
+ * Relation you may `include()`: `media` — the brand's mark.
  */
 final class BrandApiHelper extends ApiHelper
 {

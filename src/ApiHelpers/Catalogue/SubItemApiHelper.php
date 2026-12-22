@@ -29,7 +29,8 @@ use Illuminate\Support\LazyCollection;
  * - `product_variant_id` — One variant.
  * - `is_active` — Only active.
  *
- * Relations you may `include()`: `product`, `productVariant`.
+ * Relations you may `include()`: `product`, `productVariant`, `media` — a
+ * portion with no pictures of its own is shown the product's.
  */
 final class SubItemApiHelper extends ApiHelper
 {

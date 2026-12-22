@@ -26,6 +26,8 @@ use Illuminate\Support\LazyCollection;
  * - `is_manufacturable` — Whether it can be made from a recipe.
  * - `is_perishable` — Whether its batches expire.
  * - `is_active` — Only active, or only withdrawn.
+ *
+ * Relation you may `include()`: `media`.
  */
 final class ProductTypeApiHelper extends ApiHelper
 {

@@ -32,6 +32,29 @@ it('lists sales with their bill and what is owed', function (): void {
         ->and(sentRequest()->url())->toBe('https://ims.example.test/api/v1/sales?per_page=100');
 });
 
+it('reads the credit IMS holds against a sale nobody has paid for', function (): void {
+    fakeIms('sales');
+
+    $sale = ims()->sales()->list()->first();
+
+    expect($sale->payments)->toHaveCount(1)
+        ->and($sale->payments[0]->method)->toBe(PaymentMethod::Credit)
+        ->and($sale->payments[0]->status)->toBe(PaymentStatus::Pending)
+        ->and($sale->payments[0]->amount)->toBe('600.00')
+        ->and($sale->payments[0]->isOutstandingCredit)->toBeTrue()
+        ->and($sale->settlement?->creditAmount)->toBe('600.00');
+});
+
+it('reads whatever was filed against a sale', function (): void {
+    fakeIms('sales');
+
+    $sale = ims()->sales()->list()->first();
+
+    expect($sale->media)->toHaveCount(1)
+        ->and($sale->media[0]->fileName)->toBe('receipt-412.pdf')
+        ->and($sale->media[0]->sortOrder)->toBe(0);
+});
+
 it('reads what made up the bill, line by line', function (): void {
     fakeIms('sales');
 
@@ -76,7 +99,7 @@ it('asks for everything about one sale in a single request', function (): void {
     ims()->sales()->findWithEverything(2);
 
     expect(sentRequest()->url())
-        ->toBe('https://ims.example.test/api/v1/sales/2?include=saleItems%2Ccustomer%2Cpayments%2CsaleReturns');
+        ->toBe('https://ims.example.test/api/v1/sales/2?include=saleItems%2Ccustomer%2Cpayments%2CsaleReturns%2Cmedia');
 });
 
 it('reads the sales of a span of days', function (): void {

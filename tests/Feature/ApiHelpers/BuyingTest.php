@@ -57,7 +57,19 @@ it('asks for everything about one purchase at once', function (): void {
 
     ims()->purchases()->findWithEverything(1);
 
-    expect(sentRequest()->url())->toContain('include=purchaseItems%2Csupplier%2Cpayments%2CpurchaseReturns');
+    expect(sentRequest()->url())
+        ->toContain('include=purchaseItems%2Csupplier%2Cpayments%2CpurchaseReturns%2Cmedia');
+});
+
+it('reads the delivery note filed against a purchase', function (): void {
+    fakeIms('purchases');
+
+    $purchase = ims()->purchases()->list()->first();
+
+    expect($purchase->media)->toHaveCount(1)
+        ->and($purchase->media[0]->fileName)->toBe('receipt-412.pdf')
+        ->and($purchase->media[0]->mimeType)->toBe('application/pdf')
+        ->and($purchase->media[0]->sortOrder)->toBe(0);
 });
 
 it('records a delivery and reads back the batch it opened', function (): void {
